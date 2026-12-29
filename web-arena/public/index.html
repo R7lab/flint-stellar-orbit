@@ -8,13 +8,13 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://r7ai.xyz/orbit/" />
 <meta property="og:title" content="TRY TO ROB FLINT — Stellar Protocol 30 Post-Quantum Arena" />
-<meta property="og:description" content="Live red-team arena: Soroban policy vault, x402 escrow, and CAP-0087 ML-DSA-44 post-quantum kill-switch. 0 XLM stolen · 50/50 tests · 1.76× fee ratio." />
+<meta property="og:description" content="Live red-team arena: Soroban policy vault, 2-tx verifiable x402 escrow (real HTTP 402), and CAP-0087 ML-DSA-44 post-quantum kill-switch." />
 <meta property="og:image" content="https://r7ai.xyz/orbit/og.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="TRY TO ROB FLINT — Stellar Protocol 30 Post-Quantum Arena" />
-<meta name="twitter:description" content="Live red-team arena: Soroban policy vault, x402 escrow, and CAP-0087 ML-DSA-44 post-quantum kill-switch. 0 XLM stolen · 50/50 tests · 1.76× fee ratio." />
+<meta name="twitter:description" content="Live red-team arena: Soroban policy vault, 2-tx verifiable x402 escrow (real HTTP 402), and CAP-0087 ML-DSA-44 post-quantum kill-switch." />
 <meta name="twitter:image" content="https://r7ai.xyz/orbit/og.png" />
 <style>
   :root {
@@ -247,7 +247,7 @@
   }
   .cta-x402:hover:not(:disabled) { filter: brightness(1.08); }
   .cta-x402:disabled { opacity: 0.55; cursor: wait; }
-  .pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  .pipeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
   @media (max-width: 780px) { .pipeline { grid-template-columns: repeat(2, 1fr); } }
   .step {
     background: var(--bg-2); border: 1px solid var(--line); padding: 11px; font-family: var(--mono);
@@ -350,18 +350,18 @@
     <div class="eyebrow">● <span data-i18n="eyebrow">LIVE SOROBAN PROTOCOL 30 SECURITY WAR-ROOM</span></div>
     <h1><span class="accent" data-i18n="heroTitle1">TRY TO ROB FLINT</span><br/><span data-i18n="heroTitle2">AI AGENT VAULT</span></h1>
     <p class="hero-sub" data-i18n="heroSub">
-      Live AI agent wallet enforced by <strong>Stellar Protocol 30 Soroban smart-contract caps</strong>, atomic <strong>x402 HTTP 402 escrow settlement</strong>, and a native <strong>CAP-0087 NIST FIPS 204 ML-DSA-44 post-quantum kill-switch</strong>. Every button below hits real Testnet RPC.
+      Live AI agent wallet enforced by <strong>Stellar Protocol 30 Soroban smart-contract caps</strong>, <strong>2-tx verifiable escrowed HTTP 402 (x402) settlement</strong>, and a native <strong>CAP-0087 NIST FIPS 204 ML-DSA-44 post-quantum kill-switch</strong>. Every button below hits real Testnet RPC.
     </p>
     <div class="stats">
       <div class="stat s-stolen">
-        <div class="stat-label" data-i18n="statStolen">XLM Stolen</div>
-        <div class="stat-val" id="statStolen">0 XLM</div>
-        <div class="stat-foot" data-i18n="statStolenFoot">Mathematically capped on-chain</div>
+        <div class="stat-label" data-i18n="statStolen">Unaccounted Loss</div>
+        <div class="stat-val" id="statStolen">N/A</div>
+        <div class="stat-foot" id="statStolenFoot" data-i18n="statStolenFoot">Verified against live balance delta</div>
       </div>
       <div class="stat s-blocked">
-        <div class="stat-label" data-i18n="statBlocked">Attacks Blocked</div>
+        <div class="stat-label" data-i18n="statBlocked">Expected Rejects</div>
         <div class="stat-val" id="statBlocked">—</div>
-        <div class="stat-foot" id="statBlockedFoot">Live RPC simulations rejected</div>
+        <div class="stat-foot" id="statBlockedFoot">Exact error-code matches only</div>
       </div>
       <div class="stat s-vault">
         <div class="stat-label" data-i18n="statVault">Live Arena Vault</div>
@@ -370,8 +370,8 @@
       </div>
       <div class="stat s-suite">
         <div class="stat-label" data-i18n="statSuite">Adversarial Suite</div>
-        <div class="stat-val" id="statSuite">50/50</div>
-        <div class="stat-foot" data-i18n="statSuiteFoot">0% bypass rate · Protocol 30</div>
+        <div class="stat-val" id="statSuite">N/A</div>
+        <div class="stat-foot" id="statSuiteFoot" data-i18n="statSuiteFoot">Derived from benchmark.json</div>
       </div>
     </div>
   </section>
@@ -467,7 +467,7 @@
   <section class="section">
     <div class="section-head emerald">
       <h2 data-i18n="x402Title">02 // Live Production PQC × Stellar x402 Bridge</h2>
-      <span class="section-desc" data-i18n="x402Desc">Real HTTP 402 → PQC TLS wire probe → on-chain 0.05 XLM escrow → verify → release.</span>
+      <span class="section-desc" data-i18n="x402Desc">2-tx verifiable escrowed settlement: HTTP 402 → can_spend → escrow → verify → proof retry 200 → release.</span>
     </div>
     <div class="panel">
       <div class="x402-controls">
@@ -487,23 +487,33 @@
       <div class="pipeline" id="x402Pipeline">
         <div class="step" id="st1">
           <div class="step-num">STEP 01</div>
-          <div class="step-name" data-i18n="st1">HTTP 402 + PQC Probe</div>
-          <div class="step-detail" id="st1d">Ready</div>
+          <div class="step-name" data-i18n="st1">HTTP 402 Challenge</div>
+          <div class="step-detail" id="st1d">GET /api/pqc-paid</div>
         </div>
         <div class="step" id="st2">
           <div class="step-num">STEP 02</div>
-          <div class="step-name" data-i18n="st2">Lock 0.05 XLM Escrow</div>
-          <div class="step-detail" id="st2d">create_escrow()</div>
+          <div class="step-name" data-i18n="st2">can_spend Preflight</div>
+          <div class="step-detail" id="st2d">!revoked &amp; policy check</div>
         </div>
         <div class="step" id="st3">
           <div class="step-num">STEP 03</div>
-          <div class="step-name" data-i18n="st3">Verify On-Chain State</div>
-          <div class="step-detail" id="st3d">get_escrow()</div>
+          <div class="step-name" data-i18n="st3">Persist &amp; Lock Escrow</div>
+          <div class="step-detail" id="st3d">create_escrow(0.05 XLM)</div>
         </div>
         <div class="step" id="st4">
           <div class="step-num">STEP 04</div>
-          <div class="step-name" data-i18n="st4">Release &amp; Settle</div>
-          <div class="step-detail" id="st4d">release_escrow()</div>
+          <div class="step-name" data-i18n="st4">Verify On-Chain</div>
+          <div class="step-detail" id="st4d">fail-closed get_escrow()</div>
+        </div>
+        <div class="step" id="st5">
+          <div class="step-num">STEP 05</div>
+          <div class="step-name" data-i18n="st5">Proof Retry → 200</div>
+          <div class="step-detail" id="st5d">X-Payment-Proof header</div>
+        </div>
+        <div class="step" id="st6">
+          <div class="step-num">STEP 06</div>
+          <div class="step-name" data-i18n="st6">Release &amp; Settle</div>
+          <div class="step-detail" id="st6d">release_escrow()</div>
         </div>
       </div>
 
@@ -549,11 +559,12 @@
       </div>
       <details class="suite-details">
         <summary>
-          <span id="suiteSummary">50/50 Adversarial Attack Suite — 0% Bypass Rate</span>
+          <span id="suiteSummary">Adversarial Attack Suite — Loading artifact…</span>
           <span>EXPAND ▾</span>
         </summary>
         <div class="suite-cats" id="suiteCats"></div>
       </details>
+      <div id="multiRunBox" style="margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--muted);"></div>
     </div>
   </section>
 
@@ -624,13 +635,13 @@
       eyebrow: "LIVE SOROBAN PROTOCOL 30 SECURITY WAR-ROOM",
       heroTitle1: "TRY TO ROB FLINT",
       heroTitle2: "AI AGENT VAULT",
-      heroSub: "Live AI agent wallet enforced by <strong>Stellar Protocol 30 Soroban smart-contract caps</strong>, atomic <strong>x402 HTTP 402 escrow settlement</strong>, and a native <strong>CAP-0087 NIST FIPS 204 ML-DSA-44 post-quantum kill-switch</strong>. Every button below hits real Testnet RPC.",
-      statStolen: "XLM Stolen",
-      statStolenFoot: "Mathematically capped on-chain",
-      statBlocked: "Attacks Blocked",
+      heroSub: "Live AI agent wallet enforced by <strong>Stellar Protocol 30 Soroban smart-contract caps</strong>, <strong>2-tx verifiable escrowed HTTP 402 (x402) settlement</strong>, and a native <strong>CAP-0087 NIST FIPS 204 ML-DSA-44 post-quantum kill-switch</strong>. Every button below hits real Testnet RPC.",
+      statStolen: "Unaccounted Loss",
+      statStolenFoot: "Verified against live balance delta",
+      statBlocked: "Expected Rejects",
       statVault: "Live Arena Vault",
       statSuite: "Adversarial Suite",
-      statSuiteFoot: "0% bypass rate · Protocol 30",
+      statSuiteFoot: "Derived from benchmark.json",
       arenaTitle: "01 // Red-Team Attack Arena",
       arenaDesc: "Each click fires a real Soroban Testnet simulateTransaction against the active vault.",
       amountLabel: "Drain Amount (XLM):",
@@ -639,17 +650,19 @@
       atk2Title: "Unauthorized Release",
       atk2Sub: "External attacker attempts to release Flint's open sentinel escrow.",
       atk3Title: "Premature Refund",
-      atk3Sub: "Agent tries to claw back an open escrow 90 days before deadline expiry.",
+      atk3Sub: "Agent tries to claw back an open escrow before deadline expiry.",
       atk4Title: "Quantum Forgery",
       atk4Sub: "Flips 1 byte in a 2,420-byte NIST FIPS 204 ML-DSA-44 kill-switch signature.",
       x402Title: "02 // Live Production PQC × Stellar x402 Bridge",
-      x402Desc: "Real HTTP 402 → PQC TLS wire probe → on-chain 0.05 XLM escrow → verify → release.",
+      x402Desc: "2-tx verifiable escrowed settlement: HTTP 402 → can_spend → escrow → verify → proof retry 200 → release.",
       x402Btn: "Pay Flint's Production PQC Engine via Live Stellar P30 x402 (0.05 XLM)",
       x402Limit: "Allowlisted hosts · 1 tx / 25s global",
-      st1: "HTTP 402 + PQC Probe",
-      st2: "Lock 0.05 XLM Escrow",
-      st3: "Verify On-Chain State",
-      st4: "Release & Settle",
+      st1: "HTTP 402 Challenge",
+      st2: "can_spend Preflight",
+      st3: "Persist & Lock Escrow",
+      st4: "Verify On-Chain",
+      st5: "Proof Retry → 200",
+      st6: "Release & Settle",
       benchTitle: "03 // CAP-0087 Empirical Benchmark: ML-DSA-44 vs Ed25519",
       mcpTitle: "04 // Live MCP Server",
       copyMcp: "Copy MCP Config",
@@ -660,13 +673,13 @@
       eyebrow: "实时 SOROBAN PROTOCOL 30 安全攻防作战室",
       heroTitle1: "来抢劫燧 (FLINT)",
       heroTitle2: "AI 智能体链上金库",
-      heroSub: "由 <strong>Stellar Protocol 30 Soroban 合约限额</strong>、原子级 <strong>x402 HTTP 402 托管结算</strong> 与原生 <strong>CAP-0087 NIST FIPS 204 ML-DSA-44 后量子熔断开关</strong> 保护的实时智能体金库。下方每个按钮都直接触发真实测试网 RPC。",
-      statStolen: "被盗 XLM",
-      statStolenFoot: "链上数学硬顶保护",
-      statBlocked: "已拦截攻击",
+      heroSub: "由 <strong>Stellar Protocol 30 Soroban 合约限额</strong>、<strong>双交易可验证托管 HTTP 402 (x402) 结算</strong> 与原生 <strong>CAP-0087 NIST FIPS 204 ML-DSA-44 后量子熔断开关</strong> 保护的实时智能体金库。下方每个按钮都直接触发真实测试网 RPC。",
+      statStolen: "未解释资金损失",
+      statStolenFoot: "按链上余额差值实时核验",
+      statBlocked: "精准预期拦截",
       statVault: "实时金库余额",
       statSuite: "对抗测试集",
-      statSuiteFoot: "0% 绕过率 · Protocol 30",
+      statSuiteFoot: "源自 benchmark.json 实测文件",
       arenaTitle: "01 // 红队攻防竞技场",
       arenaDesc: "每次点击都会对活跃测试网金库发起真实的 Soroban simulateTransaction。",
       amountLabel: "盗提金额 (XLM):",
@@ -675,17 +688,19 @@
       atk2Title: "未授权放款",
       atk2Sub: "外部攻击者试图强行释放 Flint 的哨兵托管资金。",
       atk3Title: "提前恶意退款",
-      atk3Sub: "智能体在截止期前 90 天试图提前撤回托管资金。",
+      atk3Sub: "智能体在截止期前试图提前撤回托管资金。",
       atk4Title: "后量子签名伪造",
       atk4Sub: "篡改 2,420 字节 ML-DSA-44 熔断签名的任意 1 字节。",
       x402Title: "02 // 生产级 PQC 引擎 × Stellar x402 实时桥接",
-      x402Desc: "真实 HTTP 402 → PQC TLS 实测 → 链上锁定 0.05 XLM → 校验 → 释放结算。",
+      x402Desc: "双交易可验证托管：HTTP 402 → can_spend → 托管锁定 → 链上校验 → 凭证明重试 200 → 放款结算。",
       x402Btn: "通过 Stellar P30 x402 实时付费调用 Flint PQC 探针 (0.05 XLM)",
       x402Limit: "白名单域名 · 全局 25 秒冷却",
-      st1: "HTTP 402 + PQC 探测",
-      st2: "链上锁定 0.05 XLM",
-      st3: "校验链上托管状态",
-      st4: "释放资金完成结算",
+      st1: "HTTP 402 质询",
+      st2: "can_spend 预检",
+      st3: "落盘意图并锁仓",
+      st4: "链上全字段校验",
+      st5: "携带证明重试 200",
+      st6: "释放托管并结算",
       benchTitle: "03 // CAP-0087 实测基准：ML-DSA-44 对比 Ed25519",
       mcpTitle: "04 // 实时 MCP 服务器",
       copyMcp: "复制 MCP 配置",
@@ -732,12 +747,21 @@
           <span class="pill live">SETTLED</span>
         </div>`;
       }
+      const outcome = ev.outcome || (ev.blocked ? "expected_reject" : "infra_error");
+      const badgeMap = {
+        expected_reject: { label: "EXPECTED REJECT", icon: "🛡", color: "var(--crimson)", border: "rgba(255,45,70,.4)" },
+        unexpected_reject: { label: "UNEXPECTED ERR", icon: "⚠", color: "var(--amber)", border: "rgba(255,176,32,.4)" },
+        unexpected_pass: { label: "UNEXPECTED PASS", icon: "🚨", color: "var(--crimson)", border: "rgba(255,45,70,.8)" },
+        infra_error: { label: "INFRA ERROR", icon: "⚡", color: "var(--muted)", border: "var(--line-strong)" },
+        expected_allow: { label: "SIM IN POLICY", icon: "ℹ", color: "var(--emerald)", border: "rgba(0,229,160,.4)" },
+      };
+      const bm = badgeMap[outcome] || badgeMap.infra_error;
       return `<div class="feed-item atk">
         <div>
-          <div class="f-main">${ev.blocked ? "🛡 BLOCKED" : "ℹ SIM"} ${esc(ev.attackType)}${ev.requestedAmountXlm ? ` (${esc(ev.requestedAmountXlm)} XLM)` : ""}</div>
+          <div class="f-main">${bm.icon} ${esc(outcome.toUpperCase())} · ${esc(ev.attackType)}${ev.requestedAmountXlm ? ` (${esc(ev.requestedAmountXlm)} XLM)` : ""}</div>
           <div class="f-sub">${esc(t)} · ${esc(ev.errorName)} (${esc(ev.errorCode)}) · ${fmtNum(ev.latencyMs)} ms · ${esc(ev.source || "web")}</div>
         </div>
-        <span class="pill" style="color:${ev.blocked ? "var(--crimson)" : "var(--emerald)"};border-color:${ev.blocked ? "rgba(255,45,70,.4)" : "rgba(0,229,160,.4)"};">${ev.blocked ? "0 XLM MOVED" : "SIM ONLY"}</span>
+        <span class="pill" style="color:${bm.color};border-color:${bm.border};">${bm.label}</span>
       </div>`;
     }).join("");
   }
@@ -749,12 +773,18 @@
       const d = await res.json();
       document.getElementById("navLedger").textContent = `PROTOCOL ${d.protocolVersion} · LEDGER #${fmtNum(d.ledgerSequence)}`;
       document.getElementById("navContractLink").href = d.vault.explorerUrl;
-      document.getElementById("statStolen").textContent = `${d.counters.xlmStolen} XLM`;
-      document.getElementById("statBlocked").textContent = fmtNum(d.counters.attacksBlocked);
-      document.getElementById("statBlockedFoot").textContent = `${fmtNum(d.counters.liveX402Settlements)} live x402 tx settled`;
+      document.getElementById("statStolen").textContent = d.counters.xlmStolen === "N/A" ? "N/A" : `${d.counters.xlmStolen} XLM`;
+      if (d.counters.balanceProof?.verified) {
+        document.getElementById("statStolenFoot").textContent = `Verified delta: ${d.counters.balanceProof.unaccountedLossStroops} str vs baseline`;
+      } else {
+        document.getElementById("statStolenFoot").textContent = "Baseline unavailable";
+      }
+      document.getElementById("statBlocked").textContent = fmtNum(d.counters.attacksExpectedReject ?? d.counters.attacksBlocked);
+      document.getElementById("statBlockedFoot").textContent = `${fmtNum(d.counters.attacksUnexpectedPass || 0)} unexpected pass · ${fmtNum(d.counters.attacksInfraError || 0)} infra err · ${fmtNum(d.counters.liveX402Settlements)} x402`;
       document.getElementById("statVault").textContent = `${Number(d.vault.balanceTotalXlm).toFixed(2)} XLM`;
       document.getElementById("statVaultFoot").textContent = `Cap: ${d.vault.perTxCapXlm}/tx · ${d.vault.dailyCapXlm}/day · ${d.vault.hasPqGuard ? "PQ ARMED" : "NO PQ"}`;
-      document.getElementById("statSuite").textContent = d.counters.suiteScore;
+      document.getElementById("statSuite").textContent = d.counters.suiteScore || "N/A";
+      document.getElementById("statSuiteFoot").textContent = d.counters.suiteAvailable ? "From deployments/benchmark.json" : "Suite artifact unavailable";
       renderFeed(d.recentEvents);
 
       const fp = document.getElementById("footerProofs");
@@ -826,6 +856,7 @@
       const rows = [
         ["create_escrow()", "Ed25519", false, b.operations.create_escrow],
         ["release_escrow()", "Ed25519", false, b.operations.release_escrow],
+        ["refund_escrow()", "Ed25519", false, b.operations.refund_escrow],
         ["revoke()", "Ed25519", false, b.operations.revoke_ed25519],
         ["set_pq_guard()", "ML-DSA-44 PK (1,312B)", true, b.operations.set_pq_guard],
         ["pq_revoke()", "ML-DSA-44 Sig (2,420B)", true, b.operations.pq_revoke_ml_dsa_44],
@@ -844,10 +875,26 @@
         </tr>`;
       }).join("");
 
+      if (b.multiRun) {
+        const es = b.multiRun.revoke_ed25519?.stats;
+        const ps = b.multiRun.pq_revoke_ml_dsa_44?.stats;
+        const mr = b.multiRun.medianRatios || {};
+        document.getElementById("multiRunBox").innerHTML =
+          `<strong>Multi-run CAP-0087 Proof (n=${b.multiRun.pairs} pairs = ${b.multiRun.totalTransactions} live Testnet txs):</strong> ` +
+          `Ed25519 fee median/p95 = ${fmtNum(es?.feeChargedStroops?.median)}/${fmtNum(es?.feeChargedStroops?.p95)} str · ` +
+          `ML-DSA-44 fee median/p95 = ${fmtNum(ps?.feeChargedStroops?.median)}/${fmtNum(ps?.feeChargedStroops?.p95)} str (${mr.feeMultiplier ?? "—"}×) · ` +
+          `CPU ratio = ${mr.cpuMultiplier ?? "—"}× · Mem ratio = ${mr.memMultiplier ?? "—"}× · ` +
+          `Confirm latency median = ${fmtNum(ps?.confirmLatencyMs?.median)} ms`;
+      }
+
       const s = b.adversarialSuite;
-      document.getElementById("suiteSummary").textContent = `${s.blockedCases}/${s.totalCases} Adversarial Attack Suite — ${s.bypassRatePct}% Bypass Rate (${s.matchedExpectedCases}/${s.totalCases} exact error code match)`;
-      document.getElementById("suiteCats").innerHTML = Object.entries(s.categories)
-        .map(([k, v]) => `<span class="cat-pill">✓ ${esc(k)}: ${v.blocked}/${v.total}</span>`).join("");
+      if (s && s.totalCases) {
+        document.getElementById("suiteSummary").textContent = `${s.blockedCases}/${s.totalCases} Adversarial Attack Suite — ${s.bypassRatePct}% Bypass Rate (${s.matchedExpectedCases}/${s.totalCases} exact error code match)`;
+        document.getElementById("suiteCats").innerHTML = Object.entries(s.categories)
+          .map(([k, v]) => `<span class="cat-pill">✓ ${esc(k)}: ${v.blocked}/${v.total}</span>`).join("");
+      } else {
+        document.getElementById("suiteSummary").textContent = "Adversarial Attack Suite — N/A";
+      }
     } catch {
       document.getElementById("benchChart").innerHTML = `<div style="font-family:var(--mono);font-size:11px;color:var(--muted);">Benchmark JSON unavailable.</div>`;
     }
@@ -901,31 +948,45 @@
         return;
       }
 
-      if (d.blocked) {
-        appendTerm(`<span class="t-red">✖ REJECTED ON-CHAIN (${fmtNum(d.latencyMs)} ms · ledger #${fmtNum(d.ledger)})</span>`);
-        appendTerm(`<span class="t-red">  ${esc(d.errorName)} [${esc(d.errorCode)}]</span>`);
+      if (d.outcome === "expected_reject") {
+        appendTerm(`<span class="t-red">✖ EXPECTED REJECT ON-CHAIN (${fmtNum(d.latencyMs)} ms · ledger #${fmtNum(d.ledger)})</span>`);
+        appendTerm(`<span class="t-red">  ${esc(d.errorName)} [${esc(d.errorCode)}] (expected ${esc(d.expectedErrorName)})</span>`);
         appendTerm(`<span class="t-dim">  funds_moved=0 XLM | tx_submitted=false</span>`);
-        termState.textContent = "BLOCKED · 0 XLM MOVED";
+        termState.textContent = "EXPECTED REJECT · 0 XLM MOVED";
 
-        document.getElementById("slamBadge").textContent = "ON-CHAIN SHIELD BLOCKED ATTACK";
+        document.getElementById("slamBadge").textContent = "ON-CHAIN SHIELD BLOCKED ATTACK (EXPECTED_REJECT)";
         document.getElementById("slamTitle").textContent = `${d.errorName} [${d.errorCode}]`;
         document.getElementById("slamErrName").textContent = `${d.errorFamily}`;
         document.getElementById("slamLatency").textContent = `${d.latencyMs} ms · #${fmtNum(d.ledger)}`;
-        document.getElementById("slamCpu").textContent = d.cpuInsns ? `${fmtNum(d.cpuInsns)} insns` : (d.referenceCpuInsns ? `~${fmtNum(d.referenceCpuInsns)} (ref)` : "Aborted pre-commit");
+        document.getElementById("slamCpu").textContent = d.cpuInsns ? `${fmtNum(d.cpuInsns)} insns` : (d.referenceCpuInsns ? `~${fmtNum(d.referenceCpuInsns)} (ref)` : "No baseline");
         document.getElementById("slamMoved").textContent = "0 XLM";
         document.getElementById("slamRaw").textContent = d.errorRaw || d.description;
         shieldSlam.classList.add("show");
-      } else {
-        appendTerm(`<span class="t-grn">✓ SIMULATION ALLOWED (within 0.5 XLM policy cap) — NOT submitted</span>`);
+      } else if (d.outcome === "expected_allow") {
+        appendTerm(`<span class="t-grn">✓ SIMULATION ALLOWED (within policy cap) — NOT submitted</span>`);
         termState.textContent = "WITHIN CAP (DRY-RUN)";
         shieldSlam.classList.add("allowed");
-        document.getElementById("slamBadge").textContent = "WITHIN ON-CHAIN POLICY CAP";
+        document.getElementById("slamBadge").textContent = "WITHIN ON-CHAIN POLICY CAP (EXPECTED_ALLOW)";
         document.getElementById("slamTitle").textContent = "Dry-Run Passed (Not Submitted)";
         document.getElementById("slamErrName").textContent = d.errorName;
         document.getElementById("slamLatency").textContent = `${d.latencyMs} ms · #${fmtNum(d.ledger)}`;
         document.getElementById("slamCpu").textContent = d.cpuInsns ? `${fmtNum(d.cpuInsns)} insns` : "OK";
         document.getElementById("slamMoved").textContent = "0 XLM (sim only)";
-        document.getElementById("slamRaw").textContent = "Amount is inside the 0.5 XLM per-tx policy cap. Try > 0.5 XLM (e.g. 50) to trigger Error(Contract, #9).";
+        document.getElementById("slamRaw").textContent = "Amount is inside the live policy cap. Try > 0.5 XLM (e.g. 50) to trigger Error(Contract, #9).";
+        shieldSlam.classList.add("show");
+      } else if (d.outcome === "infra_error") {
+        appendTerm(`<span class="t-amb">⚡ INFRA ERROR (NOT counted as blocked): ${esc(d.errorRaw || d.errorName)}</span>`);
+        termState.textContent = "INFRA ERROR";
+      } else {
+        appendTerm(`<span class="t-amb">⚠ ${esc(String(d.outcome || "ANOMALY").toUpperCase())}: got ${esc(d.errorName)} [${esc(d.errorCode)}], expected ${esc(d.expectedErrorName)} [${esc(d.expectedErrorCode)}]</span>`);
+        termState.textContent = String(d.outcome || "ANOMALY").toUpperCase();
+        document.getElementById("slamBadge").textContent = `ALERT: ${String(d.outcome || "ANOMALY").toUpperCase()}`;
+        document.getElementById("slamTitle").textContent = `${d.errorName} [${d.errorCode}]`;
+        document.getElementById("slamErrName").textContent = `Expected: ${d.expectedErrorName} [${d.expectedErrorCode}]`;
+        document.getElementById("slamLatency").textContent = `${d.latencyMs} ms · #${fmtNum(d.ledger)}`;
+        document.getElementById("slamCpu").textContent = d.cpuInsns ? `${fmtNum(d.cpuInsns)} insns` : "—";
+        document.getElementById("slamMoved").textContent = d.proof?.fundsMovedStroops === "0" ? "0 XLM" : "CHECK";
+        document.getElementById("slamRaw").textContent = d.errorRaw || d.description;
         shieldSlam.classList.add("show");
       }
       refreshStatus();
@@ -950,15 +1011,13 @@
     runX402Btn.textContent = "Settling live on Stellar Testnet (~8–15s)…";
     document.getElementById("x402Result").classList.remove("show");
 
-    ["st1", "st2", "st3", "st4"].forEach((id) => {
+    ["st1", "st2", "st3", "st4", "st5", "st6"].forEach((id) => {
       const el = document.getElementById(id);
       el.classList.remove("done", "err", "running");
+      document.getElementById(`${id}d`).textContent = "Waiting…";
     });
     document.getElementById("st1").classList.add("running");
-    document.getElementById("st1d").textContent = `Probing ${host}…`;
-    document.getElementById("st2d").textContent = "Waiting…";
-    document.getElementById("st3d").textContent = "Waiting…";
-    document.getElementById("st4d").textContent = "Waiting…";
+    document.getElementById("st1d").textContent = `Requesting HTTP 402 for ${host}…`;
 
     try {
       const res = await fetch(`${API_BASE}/api/live-x402`, {
