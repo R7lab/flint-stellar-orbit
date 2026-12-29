@@ -1,4 +1,6 @@
-# Flint Orbit v2.2 — Audited & Hash-Matched Red-Team AI Agent Vault, CAP-0087 Benchmark & HTTP 402 x402 Escrow on Stellar Protocol 30
+# Flint Orbit v2.2.2 — Hardened Red-Team AI Agent Vault, CAP-0087 Benchmark & HTTP 402 x402 Escrow on Stellar Protocol 30
+
+> **Release Provenance (`INFO-01`):** **App / Arena / MCP:** `v2.2.2` · **On-Chain Contract WASM:** `v2.2.0` (`782b2697…c58c`, unchanged byte-for-byte) · **Security Audit & Fixes:** [`docs/AUDIT_v2.2.2.md`](docs/AUDIT_v2.2.2.md) (**0 CRITICAL / 0 HIGH / 0 MEDIUM** post-patch).
 
 [![Launch Live Red-Team Arena](https://img.shields.io/badge/LIVE_ARENA-TRY_TO_ROB_FLINT-2dd4a7?style=for-the-badge&logo=stellar&logoColor=062018)](https://r7ai.xyz/orbit/)
 [![MCP Endpoint](https://img.shields.io/badge/MCP_2025--03--26-5_LIVE_TOOLS-38bdf8?style=for-the-badge)](https://r7ai.xyz/orbit/mcp)
@@ -7,20 +9,25 @@
 
 ### **[Launch Live Red-Team Arena → `https://r7ai.xyz/orbit/`](https://r7ai.xyz/orbit/)**
 
-Try to drain our live Stellar Protocol 30 Testnet vault from your browser or any MCP client — **byte-for-byte hash-matched v2.2 WASM (`782b2697…c58c`)**, **`17/17` Rust contract tests** (incl. explicit `MockAuth`, stateful conservation invariants, UTC rollover boundary & PQ error-state preservation), **real `HTTP 402 Payment Required` handshake**, **2-tx verifiable escrowed x402 settlement**, and **`n=5` paired CAP-0087 ML-DSA-44 measurements** (`51/51` exact expected rejections, `0` stroops unaccounted loss).
+Try to drain our live Stellar Protocol 30 Testnet vault from your browser or any MCP client — **byte-for-byte hash-matched v2.2.0 WASM (`782b2697…c58c`)**, **`17/17` Rust contract tests** (incl. explicit `MockAuth`, stateful conservation invariants, UTC rollover boundary & PQ error-state preservation), **real `HTTP 402 Payment Required` handshake**, **2-tx verifiable escrowed x402 settlement**, and **`n=5` paired CAP-0087 ML-DSA-44 measurements** (`51/51` exact expected rejections, `0` stroops unaccounted loss).
 
 <p align="center">
   <a href="https://r7ai.xyz/orbit/">
-    <img src="assets/flint-orbit-demo.gif" alt="Flint Orbit v2.2 — Try to Rob Flint live on Stellar Protocol 30" width="900">
+    <img src="assets/flint-orbit-demo.gif" alt="Flint Orbit v2.2.2 — Try to Rob Flint live on Stellar Protocol 30" width="900">
   </a>
 </p>
 
-**Flint Orbit v2.2** gives autonomous AI agents a real on-chain budget on **Stellar Protocol 30 ("Bell")** without handing them an unconstrained wallet key:
+**Flint Orbit** gives autonomous AI agents a real on-chain budget on **Stellar Protocol 30 ("Bell")** without handing them an unconstrained wallet key:
 - **Per-transaction & daily spending caps** (UTC day-bucket rollover, checked arithmetic, non-negative clamped `get_remaining_daily()` & `get_balances()`)
 - **Strict monotonic lease clock** (`extend_lease()` enforces `new_lease_end_ts > current_lease_end_ts && > now` — expired agents freeze automatically until owner extends)
 - **Task-bound x402 escrows** (`task_id`, `spec_hash`, `deadline_ts` — refundable after deadline, never trapped; `get_escrow_count()` documented as cumulative monotonic creations)
 - **Dual kill-switch**: owner Ed25519 `revoke()` **plus** native **CAP-0087 FIPS 204 ML-DSA-44** emergency `pq_revoke()` callable by any unprivileged watchtower relayer (open escrows preserved for owner release/refund; unlocked funds sweep strictly back to `owner`)
 - **Genuine 2-tx verifiable escrowed HTTP `402` → `can_spend` → `create_escrow` → fail-closed `get_escrow` → `X-Payment-Proof` `200 OK` → `release_escrow`** bridge with replay protection (`HTTP 403`) + **5-tool MCP Server** (`2025-03-26`)
+
+### What Changed in v2.2.2 (Off-Chain Security Hardening & Docs Alignment)
+- **Zero contract redeployment**: live Testnet `AgentVault` `CDTARBO4…T6YW` stays byte-for-byte hash-matched (`782b2697…c58c`, `v2.2.0`).
+- **Closed `HIGH-01` & `MEDIUM-01..04` (see [`docs/AUDIT_v2.2.2.md`](docs/AUDIT_v2.2.2.md))**: strict `Open`-only/deadline/`spec_hash`/amount/`txHash` binding and persistent replay protection in `agent-demo/src/server.ts`; `createTxHash`→`create_escrow(taskIdHex)` verification, awaited durable consumed-proof writes before HTTP `200`, hardened rightmost-hop trusted-proxy IP extraction, global hourly demo cap on `/api/live-x402`, origin-scoped POST CORS, CSP header, and exact decimal-string XLM-to-stroops parsing in `web-arena/`.
+- **Evidence & terminology clarity (`INFO-01..05`)**: separated app (`v2.2.2`) vs contract (`v2.2.0`) versions, clarified read-only RPC simulation labels in the UI, tagged standalone oracle JSON as `dataSource: "demo-fixture"`, and timestamped snapshot balances.
 
 ### What Changed in v2.2.0 (Closing Security Assurance Findings)
 - **Contract hardening (`lib.rs`)**: `extend_lease()` rejects non-monotonic timestamps (`InvalidPolicy`); `get_remaining_daily()`, `get_balances()`, and `execute_revoke()` clamp unlocked/remaining balances to `>= 0`; documented `get_escrow_count()` as cumulative monotonic count.
@@ -171,7 +178,7 @@ Exposed live tools (5):
 ### Live Testnet Vaults (Active v2.2 + Preserved Historical Proofs)
 | Role | Contract ID | Status |
 |---|---|---|
-| **Active v2.2 Red-Team Arena Vault** | [`CDTARBO4Y2UFZMACR7ARLQ6YZWOHCZBMEBEYP2PYB263DQA4UPX6T6YW`](https://stellar.expert/explorer/testnet/contract/CDTARBO4Y2UFZMACR7ARLQ6YZWOHCZBMEBEYP2PYB263DQA4UPX6T6YW) | **LIVE (`99.95 XLM`, PQ-armed, hash-matched `782b2697…c58c`, backing `r7ai.xyz/orbit/`)** |
+| **Active v2.2.0 Red-Team Arena Vault** | [`CDTARBO4Y2UFZMACR7ARLQ6YZWOHCZBMEBEYP2PYB263DQA4UPX6T6YW`](https://stellar.expert/explorer/testnet/contract/CDTARBO4Y2UFZMACR7ARLQ6YZWOHCZBMEBEYP2PYB263DQA4UPX6T6YW) | **LIVE (snapshot `99.95 XLM` at ledger `#6512500`, `2026-12-29T23:16:08Z`; PQ-armed, hash-matched `782b2697…c58c` — see [`/api/status`](https://r7ai.xyz/orbit/api/status) for live balance)** |
 | **Previous v2.0/v2.1 Arena Vault** | [`CB6CJ3QP2UZUD3NBHNWHNQTM4CXJBIXONNRDVSGH6QME2MW6MER6EBMC`](https://stellar.expert/explorer/testnet/contract/CB6CJ3QP2UZUD3NBHNWHNQTM4CXJBIXONNRDVSGH6QME2MW6MER6EBMC) | Historical v2.0/v2.1 arena vault (`66dfe355…fb0c`) |
 | **Original Main Vault (v1)** | [`CDYDPXEAFKXVAAAEII262VTTDUIG7YHLEQ3NACOMEOR73NNHVRYPYIPX`](https://stellar.expert/explorer/testnet/contract/CDYDPXEAFKXVAAAEII262VTTDUIG7YHLEQ3NACOMEOR73NNHVRYPYIPX) | Initial deployment & x402 proof (`5.0 XLM`) |
 | **Revoked CAP-0087 PQ Proof Vault (v1)** | [`CAS7FBI3X23TG33OSMZS3X2T46KWTSXF75Z3CNT57M6KZOPALGODDXF4`](https://stellar.expert/explorer/testnet/contract/CAS7FBI3X23TG33OSMZS3X2T46KWTSXF75Z3CNT57M6KZOPALGODDXF4) | Revoked via live ML-DSA-44 `pq_revoke` |
@@ -206,8 +213,12 @@ sha256sum target/wasm32v1-none/release/agent_vault.wasm
 # 3. Install Node dependencies for the agent demo & arena SDK imports
 cd agent-demo && npm install && cd ..
 
-# 4. Run the standalone x402 + Testnet agent demo
+# 4. Run the standalone x402 + Testnet agent demo (note: `/api/oracle/risk-score` returns demo-fixture business payload)
 ./scripts/run-demo.sh
+
+# 4b. Run off-chain security & replay regression tests
+node --test web-arena/security.test.mjs
+cd agent-demo && npx tsx --test src/server.test.ts && npm run build && cd ..
 
 # 5. Bootstrap a fresh isolated Testnet Arena Vault (writes .local/testnet_arena.env, chmod 0600)
 node scripts/bootstrap_arena.mjs --wasm-hash=<sha256>
@@ -231,14 +242,17 @@ node web-arena/server.mjs
 - **Testnet / Demo Scope & Signer Model**:
   - Uses Stellar **Testnet** native XLM (Friendbot-funded), **not** mainnet funds.
   - The interactive demo arena holds dedicated Testnet-only keys in `.local/testnet_arena.env` so public judges can simulate attacks and run live `stellar.org` x402 demos from a browser; production deployments should separate owner, PQ watchtower, agent, and payee signing keys across isolated hosts/HSMs.
-  - Browser red-team attack buttons use read-only Soroban RPC `simulateTransaction` so public visitors cannot grief gas or freeze the live demo vault.
+  - Browser red-team attack buttons use read-only Soroban RPC `simulateTransaction` (`txSubmittedOnChain: false`, `0 XLM moved`) so public visitors cannot grief gas or freeze the live demo vault.
+  - The standalone `agent-demo/src/server.ts` `/api/oracle/risk-score` endpoint returns an illustrative fixture payload explicitly labeled `dataSource: "demo-fixture"` and `isLiveMarketData: false`.
+  - See [`docs/AUDIT_v2.2.2.md`](docs/AUDIT_v2.2.2.md) for the sanitized security assurance summary, fixed findings, and deferred low-severity on-chain hardening items.
 
 ## Repository Layout
 ```text
 ├── contracts/agent_vault/   # Soroban Protocol 30 smart contract + Rust unit tests
-├── web-arena/               # Live Try-to-Rob-Flint web arena, HTTP 402 PQC bridge & 5-tool MCP server
-├── agent-demo/              # Node 22 / TypeScript x402 server, autonomous agent & deploy scripts
+├── web-arena/               # Live Try-to-Rob-Flint web arena, HTTP 402 PQC bridge, security helpers/tests & 5-tool MCP server
+├── agent-demo/              # Node 22 / TypeScript x402 server, tests, autonomous agent & deploy scripts
 ├── deployments/             # Public-only Testnet manifest & n=5 TransactionMeta.v4 benchmark JSON
+├── docs/                    # Sanitized security audit & remediation summary (AUDIT_v2.2.2.md)
 ├── scripts/                 # bootstrap_arena.mjs, benchmark_pq.mjs (--pairs=5), run-demo.sh
 ├── assets/                  # flint-orbit-demo.gif (960×540, animated demo)
 ├── AGENTS.md                # Machine-readable agent safety & interaction constitution

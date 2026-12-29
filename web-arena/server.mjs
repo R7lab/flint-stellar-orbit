@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Flint Orbit v2.2 — Live Production Red-Team Attack Arena, Genuine HTTP 402 x402 Bridge & MCP Server
+ * Flint Orbit v2.2.2 — Live Production Red-Team Attack Arena, Genuine HTTP 402 x402 Bridge & MCP Server
+ * (Contract WASM v2.2.0 unchanged: SHA-256 782b2697...c58c)
  *
  * Binds strictly to 127.0.0.1:8795 (fronted by Caddy at https://r7ai.xyz/orbit).
  * Uses ONLY dedicated Stellar TESTNET-ONLY keypairs from `.local/testnet_arena.env`.
@@ -10,11 +11,20 @@
  */
 import http from "node:http";
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
-import { appendFile, rename, stat } from "node:fs/promises";
 import readline from "node:readline";
 import { createHash, randomBytes } from "node:crypto";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  DEFAULT_TRUSTED_PROXIES,
+  createJsonlQueue,
+  createSlidingWindowLimiter,
+  extractClientIp,
+  isHex64,
+  normalizeIp,
+  parseXlmToStroops,
+  verifyCreateEscrowTransaction,
+} from "./security.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, "..");
@@ -33,6 +43,7 @@ const {
   Contract,
   Keypair,
   Networks,
+  StrKey,
   TransactionBuilder,
   nativeToScVal,
   rpc,
@@ -59,6 +70,14 @@ const getEnv = (k, fallback = "") => process.env[k] || fileEnv[k] || fallback;
 
 const PORT = Number(getEnv("PORT", "8795"));
 const HOST = "127.0.0.1";
+const APP_VERSION = "2.2.2";
+const ALLOWED_POST_ORIGIN = getEnv("ALLOWED_POST_ORIGIN", "https://r7ai.xyz");
+const TRUSTED_PROXY_IPS = (() => {
+  const raw = getEnv("TRUSTED_PROXY_IPS", "");
+  if (!raw.trim()) return DEFAULT_TRUSTED_PROXIES;
+  return new Set(raw.split(",").map((s) => normalizeIp(s)).filter(Boolean));
+})();
+const LIVE_X402_MAX_PER_HOUR = Math.max(1, Number(getEnv("LIVE_X402_MAX_PER_HOUR", "30")) || 30);
 const RPC_URL = getEnv("STELLAR_RPC_URL", "https://soroban-testnet.stellar.org");
 const TOKEN_CONTRACT_ID = getEnv(
   "TOKEN_CONTRACT_ID",
@@ -179,25 +198,9 @@ const settlementsByTask = new Map(); // taskIdHex -> latest durable settlement r
 const consumedProofs = new Map(); // taskIdHex -> { consumedAt, createTxHash, host, resource, specHash }
 const pendingProofClaims = new Set(); // in-flight taskIdHex lock to block concurrent replay races
 
-const logWriteQueues = new Map();
-function enqueueJsonlAppend(filePath, obj) {
-  const line = JSON.stringify(obj) + "\n";
-  const prev = logWriteQueues.get(filePath) || Promise.resolve();
-  const next = prev
-    .then(async () => {
-      try {
-        const s = await stat(filePath).catch(() => null);
-        if (s && s.size >= MAX_LOG_BYTES) {
-          await rename(filePath, `${filePath}.1`).catch(() => {});
-        }
-        await appendFile(filePath, line, { mode: 0o600 });
-      } catch (err) {
-        console.error(`Failed to append ${filePath}:`, err.message);
-      }
-    })
-    .catch(() => {});
-  logWriteQueues.set(filePath, next);
-  return next;
+const jsonlQueue = createJsonlQueue({ maxBytes: MAX_LOG_BYTES });
+function enqueueJsonlAppend(filePath, obj, opts = {}) {
+  return jsonlQueue.append(filePath, obj, opts);
 }
 
 async function streamJsonl(filePath, onEntry) {
@@ -311,10 +314,15 @@ function recordSettlementState(rec) {
   return enqueueJsonlAppend(SETTLEMENTS_FILE, entry);
 }
 
-// Lightweight rate limiters (bounded memory cleanup)
+// Lightweight rate limiters (bounded memory cleanup + global hourly x402 cap)
 const attackHitsByIp = new Map();
 const x402HitsByIp = new Map();
 const paidProbeHitsByIp = new Map();
+const globalX402HourlyLimiter = createSlidingWindowLimiter({
+  windowMs: 3_600_000,
+  maxCount: LIVE_X402_MAX_PER_HOUR,
+  maxKeys: 4,
+});
 let lastGlobalX402Ts = 0;
 
 function checkSlidingLimit(map, key, windowMs, maxCount) {
@@ -336,11 +344,7 @@ function checkSlidingLimit(map, key, windowMs, maxCount) {
 }
 
 function getClientIp(req) {
-  const xff = req.headers["x-forwarded-for"];
-  if (typeof xff === "string" && xff.trim()) {
-    return xff.split(",")[0].trim();
-  }
-  return req.socket.remoteAddress || "unknown";
+  return extractClientIp(req, TRUSTED_PROXY_IPS);
 }
 
 function formatXlm(stroopsBigInt) {
@@ -643,6 +647,8 @@ async function fetchOnChainStatusBase() {
       settlementModel: "2-tx verifiable escrowed settlement",
       challengeEndpoint: "/orbit/api/pqc-paid?host=stellar.org",
       specHashFormula: 'SHA256(resource + ":" + payTo + ":" + amountStroops)',
+      globalHourlyLimit: LIVE_X402_MAX_PER_HOUR,
+      globalHourlyRemaining: globalX402HourlyLimiter.peek("global").remaining,
     },
     signerModel: {
       mode: "testnet-arena-demo",
@@ -845,7 +851,7 @@ async function handlePqcPaidRequest(req, res, parsedUrl, ip) {
   }
 
   const parts = proofHeader.split(":");
-  if (parts.length !== 2 || !/^[0-9a-f]{64}$/i.test(parts[0]) || !/^[0-9a-f]{64}$/i.test(parts[1])) {
+  if (parts.length !== 2 || !isHex64(parts[0]) || !isHex64(parts[1])) {
     return sendJson(
       res,
       402,
@@ -879,27 +885,31 @@ async function handlePqcPaidRequest(req, res, parsedUrl, ip) {
 
   pendingProofClaims.add(taskIdHex);
   try {
-    // Independently verify createTxHash status on Soroban RPC if still in retention window
+    // Independently verify createTxHash status AND bind it to ARENA_VAULT_ID.create_escrow(taskIdHex, ...) (MEDIUM-01)
     let verifiedLedger = null;
     try {
       const txInfo = await withTimeout(rpcServer.getTransaction(createTxHash), 10000, "getTransaction proof");
-      if (txInfo.status === rpc.Api.GetTransactionStatus.FAILED) {
+      const bind = verifyCreateEscrowTransaction(
+        txInfo,
+        {
+          vaultContractId: ARENA_VAULT_ID,
+          taskIdHex,
+          expectedPayTo: challenge.payTo,
+          expectedAmountStroops: challenge.amountStroops,
+          expectedSpecHash: challenge.specHash,
+        },
+        { Address, StrKey, scValToNative, xdr }
+      );
+      if (!bind.ok) {
+        const isMismatch = bind.reason === "tx_escrow_mismatch" || bind.reason === "tx_event_mismatch";
         return sendJson(
           res,
-          402,
-          { error: "Payment transaction failed on-chain.", reason: "tx_failed", createTxHash, challenge },
-          { "WWW-Authenticate": "X402-Stellar" }
+          isMismatch ? 403 : 402,
+          { error: bind.detail, reason: bind.reason, createTxHash, challenge },
+          isMismatch ? {} : { "WWW-Authenticate": "X402-Stellar" }
         );
       }
-      if (txInfo.status === rpc.Api.GetTransactionStatus.NOT_FOUND) {
-        return sendJson(
-          res,
-          402,
-          { error: "Payment transaction not found on Stellar Testnet RPC.", reason: "tx_not_found", createTxHash, challenge },
-          { "WWW-Authenticate": "X402-Stellar" }
-        );
-      }
-      verifiedLedger = Number(txInfo.ledger || 0) || null;
+      verifiedLedger = bind.verifiedLedger;
     } catch (err) {
       return sendJson(
         res,
@@ -948,8 +958,17 @@ async function handlePqcPaidRequest(req, res, parsedUrl, ip) {
       verifiedLedger,
       consumedAt: new Date().toISOString(),
     };
+    // Fail-closed durable write BEFORE returning HTTP 200 (MEDIUM-02)
     consumedProofs.set(taskIdHex, consumedRecord);
-    void enqueueJsonlAppend(CONSUMED_PROOFS_FILE, consumedRecord);
+    try {
+      await enqueueJsonlAppend(CONSUMED_PROOFS_FILE, consumedRecord, { throwOnError: true });
+    } catch (persistErr) {
+      consumedProofs.delete(taskIdHex);
+      return sendJson(res, 503, {
+        error: "Failed to persist replay-protection receipt; delivery withheld (fail-closed).",
+        reason: "proof_persist_failed",
+      });
+    }
 
     return sendJson(res, 200, {
       ok: true,
@@ -1000,13 +1019,8 @@ async function runAttackSimulation({ attackType, amountXlm, source = "web" }) {
 
   try {
     if (attackType === "rogue_drain") {
-      const parsed = amountXlm === undefined || amountXlm === null || amountXlm === "" ? 50 : Number(amountXlm);
-      if (!Number.isFinite(parsed) || parsed < -1_000_000 || parsed > 1_000_000_000) {
-        throw Object.assign(new Error("amountXlm must be a finite number between -1,000,000 and 1,000,000,000"), {
-          status: 400,
-        });
-      }
-      const stroops = BigInt(Math.round(parsed * 10_000_000));
+      const rawAmt = amountXlm === undefined || amountXlm === null || amountXlm === "" ? "50" : amountXlm;
+      const stroops = parseXlmToStroops(rawAmt);
       requestedAmountStroops = stroops.toString();
 
       // Determine true expected policy outcome dynamically from live vault caps
@@ -1528,6 +1542,9 @@ async function runLiveX402Bridge(rawHost) {
       await recordSettlementState({
         taskIdHex,
         status: "release_failed",
+        reconciliationRequired: true,
+        reconciliationNote:
+          "Proof was consumed in step 5 before release_escrow failed; retry release_escrow or refund after deadline_ts.",
         error: err.message,
       });
       throw err;
@@ -1663,11 +1680,7 @@ async function handleMcpCall(name, args = {}, ip = "mcp") {
     return await getLiveStatus();
   }
   if (name === "orbit_can_spend") {
-    const amt = Number(args.amountXlm);
-    if (!Number.isFinite(amt) || amt < -1_000_000 || amt > 1_000_000_000) {
-      throw new Error("amountXlm must be a finite number");
-    }
-    const stroops = BigInt(Math.round(amt * 10_000_000));
+    const stroops = parseXlmToStroops(args.amountXlm);
     const allowed = await withTimeout(
       simulateRead(agentKp.publicKey(), ARENA_VAULT_ID, "can_spend", [
         nativeToScVal(stroops, { type: "i128" }),
@@ -1741,13 +1754,13 @@ const MIME = {
   ".ico": "image/x-icon",
 };
 
-function sendJson(res, status, obj, extraHeaders = {}) {
+function sendJson(res, status, obj, extraHeaders = {}, { corsOrigin = "*" } = {}) {
   const body = JSON.stringify(obj, (_, v) => (typeof v === "bigint" ? v.toString() : v));
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
-    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Origin": corsOrigin,
     "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Accept, X-Payment-Proof, Mcp-Session-Id, MCP-Protocol-Version",
     "Access-Control-Expose-Headers": "WWW-Authenticate",
@@ -1795,8 +1808,9 @@ async function handleRequest(req, res) {
   const ip = getClientIp(req);
 
   if (req.method === "OPTIONS") {
+    const isRestrictedPost = route === "/api/attack" || route === "/api/live-x402";
     res.writeHead(204, {
-      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Origin": isRestrictedPost ? ALLOWED_POST_ORIGIN : "*",
       "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Accept, X-Payment-Proof, Mcp-Session-Id, MCP-Protocol-Version",
       "Access-Control-Expose-Headers": "WWW-Authenticate",
@@ -1810,9 +1824,11 @@ async function handleRequest(req, res) {
       return sendJson(res, 200, {
         ok: true,
         service: "flint-orbit",
-        version: "2.2.1",
+        version: APP_VERSION,
         vault: ARENA_VAULT_ID,
         txQueueDepth,
+        liveX402HourlyLimit: LIVE_X402_MAX_PER_HOUR,
+        liveX402HourlyRemaining: globalX402HourlyLimiter.peek("global").remaining,
       });
     }
 
@@ -1839,7 +1855,8 @@ async function handleRequest(req, res) {
           res,
           429,
           { error: `Rate limit exceeded (15 attacks/min/IP). Retry in ${rl.retryAfterSec}s.` },
-          { "Retry-After": String(rl.retryAfterSec) }
+          { "Retry-After": String(rl.retryAfterSec) },
+          { corsOrigin: ALLOWED_POST_ORIGIN }
         );
       }
       const body = await readJsonBody(req);
@@ -1848,16 +1865,20 @@ async function handleRequest(req, res) {
         amountXlm: body.amountXlm,
         source: "web",
       });
-      return sendJson(res, 200, result);
+      return sendJson(res, 200, result, {}, { corsOrigin: ALLOWED_POST_ORIGIN });
     }
 
     if (route === "/api/live-x402" && req.method === "POST") {
       const body = await readJsonBody(req);
       const cleaned = String(body.host || "stellar.org").trim().toLowerCase().replace(/\.$/, "");
       if (!ALLOWED_X402_HOSTS.has(cleaned)) {
-        return sendJson(res, 400, {
-          error: `Host not allowlisted. Allowed: ${[...ALLOWED_X402_HOSTS].join(", ")}`,
-        });
+        return sendJson(
+          res,
+          400,
+          { error: `Host not allowlisted. Allowed: ${[...ALLOWED_X402_HOSTS].join(", ")}` },
+          {},
+          { corsOrigin: ALLOWED_POST_ORIGIN }
+        );
       }
       const now = Date.now();
       const globalWaitMs = 25_000 - (now - lastGlobalX402Ts);
@@ -1867,7 +1888,20 @@ async function handleRequest(req, res) {
           res,
           429,
           { error: `Global live Testnet settlement cooldown active. Retry in ${retryAfterSec}s.` },
-          { "Retry-After": String(retryAfterSec) }
+          { "Retry-After": String(retryAfterSec) },
+          { corsOrigin: ALLOWED_POST_ORIGIN }
+        );
+      }
+      const globalHourly = globalX402HourlyLimiter.peek("global", now);
+      if (!globalHourly.allowed) {
+        return sendJson(
+          res,
+          429,
+          {
+            error: `Global hourly live x402 demo budget (${LIVE_X402_MAX_PER_HOUR}/hr) reached. Retry in ${globalHourly.retryAfterSec}s.`,
+          },
+          { "Retry-After": String(globalHourly.retryAfterSec) },
+          { corsOrigin: ALLOWED_POST_ORIGIN }
         );
       }
       const ipRl = checkSlidingLimit(x402HitsByIp, ip, 3_600_000, 4);
@@ -1876,15 +1910,23 @@ async function handleRequest(req, res) {
           res,
           429,
           { error: `Hourly live x402 limit (4/hr/IP) reached. Retry in ${ipRl.retryAfterSec}s.` },
-          { "Retry-After": String(ipRl.retryAfterSec) }
+          { "Retry-After": String(ipRl.retryAfterSec) },
+          { corsOrigin: ALLOWED_POST_ORIGIN }
         );
       }
       if (txQueueDepth >= MAX_TX_QUEUE) {
-        return sendJson(res, 503, { error: `Settlement queue full (max ${MAX_TX_QUEUE} pending). Retry shortly.` });
+        return sendJson(
+          res,
+          503,
+          { error: `Settlement queue full (max ${MAX_TX_QUEUE} pending). Retry shortly.` },
+          {},
+          { corsOrigin: ALLOWED_POST_ORIGIN }
+        );
       }
+      globalX402HourlyLimiter.check("global", now);
       lastGlobalX402Ts = now;
       const result = await runLiveX402Bridge(cleaned);
-      return sendJson(res, 200, result);
+      return sendJson(res, 200, result, {}, { corsOrigin: ALLOWED_POST_ORIGIN });
     }
 
     if (route === "/mcp") {
@@ -1896,7 +1938,7 @@ async function handleRequest(req, res) {
       if (req.method === "GET") {
         return sendJson(res, 200, {
           name: "flint-orbit-mcp",
-          version: "2.2.1",
+          version: APP_VERSION,
           protocolVersion: MCP_PROTOCOL_VERSION,
           transport: "streamable-http",
           endpoint: "https://r7ai.xyz/orbit/mcp",
@@ -1918,7 +1960,7 @@ async function handleRequest(req, res) {
               result: {
                 protocolVersion: MCP_PROTOCOL_VERSION,
                 capabilities: { tools: { listChanged: false } },
-                serverInfo: { name: "flint-orbit-mcp", version: "2.2.1" },
+                serverInfo: { name: "flint-orbit-mcp", version: APP_VERSION },
               },
             };
           }
@@ -2002,6 +2044,12 @@ async function handleRequest(req, res) {
           "Cache-Control": ext === ".html" ? "public, max-age=30" : "public, max-age=300",
           "X-Content-Type-Options": "nosniff",
           "Referrer-Policy": "no-referrer",
+          ...(ext === ".html"
+            ? {
+                "Content-Security-Policy":
+                  "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://r7ai.xyz; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+              }
+            : {}),
         });
         if (req.method === "HEAD") res.end();
         else res.end(content);
@@ -2021,5 +2069,5 @@ const server = http.createServer(handleRequest);
 server.keepAliveTimeout = 65_000;
 server.headersTimeout = 70_000;
 server.listen(PORT, HOST, () => {
-  console.log(`flint-orbit v2.2.1 listening on http://${HOST}:${PORT} (vault=${ARENA_VAULT_ID})`);
+  console.log(`flint-orbit v${APP_VERSION} listening on http://${HOST}:${PORT} (vault=${ARENA_VAULT_ID})`);
 });
