@@ -37,10 +37,21 @@ const { ml_dsa44 } = await import("../agent-demo/node_modules/@noble/post-quantu
 const RPC_URL = "https://soroban-testnet.stellar.org";
 const FRIENDBOT_URL = "https://friendbot.stellar.org";
 const TOKEN_CONTRACT_ID = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
-const WASM_HASH = "66dfe3550e5fc10d69d9796407b859fdc0fa6f3e386989521950d28ee98cfb0c";
 const STELLAR_BIN = existsSync("/home/factory/.local/bin/stellar")
   ? "/home/factory/.local/bin/stellar"
   : "stellar";
+
+function resolveWasmHash(existingEnv) {
+  const cli = process.argv.find((a) => a.startsWith("--wasm-hash="));
+  if (cli) return cli.slice("--wasm-hash=".length).trim();
+  if (process.env.WASM_HASH) return process.env.WASM_HASH.trim();
+  if (existsSync(DEPLOY_FILE)) {
+    const dep = JSON.parse(readFileSync(DEPLOY_FILE, "utf8"));
+    if (dep.wasmHash) return dep.wasmHash.trim();
+  }
+  if (existingEnv?.WASM_HASH) return existingEnv.WASM_HASH.trim();
+  throw new Error("Missing WASM_HASH: pass --wasm-hash=<sha256> or set deployments/testnet.json wasmHash");
+}
 
 function parseEnv(content) {
   const out = {};
@@ -67,10 +78,12 @@ function writeEnv(obj) {
 }
 
 async function fund(pub) {
+  const check = await fetch(`https://horizon-testnet.stellar.org/accounts/${encodeURIComponent(pub)}`);
+  if (check.ok) return;
   const res = await fetch(`${FRIENDBOT_URL}?addr=${encodeURIComponent(pub)}`);
   if (!res.ok) {
     const body = await res.text();
-    if (body.includes("createAccountAlreadyExist")) return;
+    if (body.includes("createAccountAlreadyExist") || body.toLowerCase().includes("already")) return;
     throw new Error(`Friendbot failed for ${pub}: ${res.status}`);
   }
 }
@@ -108,20 +121,21 @@ async function invokeTx(server, signer, contractId, method, args = []) {
   throw new Error(`Tx timeout for ${method}: ${sent.hash}`);
 }
 
-function deployFromWasmHash(ownerSecret) {
+function deployFromWasmHash(ownerSecret, wasmHash) {
   const out = execFileSync(
     STELLAR_BIN,
     [
       "contract",
       "deploy",
       "--wasm-hash",
-      WASM_HASH,
-      "--source-account",
-      ownerSecret,
+      wasmHash,
       "--network",
       "testnet",
     ],
-    { encoding: "utf8" }
+    {
+      encoding: "utf8",
+      env: { ...process.env, STELLAR_ACCOUNT: ownerSecret },
+    }
   );
   const lines = out.trim().split(/\r?\n/).filter(Boolean);
   return lines[lines.length - 1].trim().split(/\s+/).pop();
@@ -136,6 +150,7 @@ async function main() {
     return;
   }
 
+  const wasmHash = resolveWasmHash(existing);
   const env = {
     ARENA_OWNER_SECRET: existing.ARENA_OWNER_SECRET || Keypair.random().secret(),
     ARENA_AGENT_SECRET: existing.ARENA_AGENT_SECRET || Keypair.random().secret(),
@@ -144,9 +159,14 @@ async function main() {
     ARENA_PQ_SEED_HEX: existing.ARENA_PQ_SEED_HEX || randomBytes(32).toString("hex"),
     STELLAR_RPC_URL: RPC_URL,
     TOKEN_CONTRACT_ID,
-    WASM_HASH,
+    WASM_HASH: wasmHash,
     PQC_PROBE_BASE_URL: "http://127.0.0.1:8787",
     PORT: "8795",
+    ...(existing.ARENA_VAULT_ID && forceRedeploy
+      ? { PREVIOUS_ARENA_VAULT_ID: existing.ARENA_VAULT_ID }
+      : existing.PREVIOUS_ARENA_VAULT_ID
+        ? { PREVIOUS_ARENA_VAULT_ID: existing.PREVIOUS_ARENA_VAULT_ID }
+        : {}),
   };
   writeEnv(env);
 
@@ -171,7 +191,8 @@ async function main() {
   const server = new rpc.Server(RPC_URL, { allowHttp: false });
 
   console.log("[2/5] Deploying active Arena AgentVault from uploaded WASM hash...");
-  const vaultId = deployFromWasmHash(env.ARENA_OWNER_SECRET);
+  console.log(`      wasmHash=${wasmHash}`);
+  const vaultId = deployFromWasmHash(env.ARENA_OWNER_SECRET, wasmHash);
   console.log(`      arenaVaultId=${vaultId}`);
 
   // 0.5 XLM per-tx cap, 50 XLM daily cap (so interactive live-x402 judges never hit cap), 180-day lease
@@ -220,6 +241,7 @@ async function main() {
   env.SENTINEL_TASK_ID_HEX = sentinelTaskId.toString("hex");
   env.ARENA_PER_TX_CAP_STROOPS = perTxCap.toString();
   env.ARENA_DAILY_CAP_STROOPS = dailyCap.toString();
+  env.ARENA_INITIAL_DEPOSIT_STROOPS = depositAmt.toString();
   env.ARENA_LEASE_END_TS = String(leaseEndTs);
   env.ARENA_INIT_TX = initTx.hash;
   env.ARENA_DEPOSIT_TX = depTx.hash;

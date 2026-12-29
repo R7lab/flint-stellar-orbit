@@ -196,7 +196,7 @@ fn execute_revoke(env: &Env, cfg: &mut VaultConfig, post_quantum: bool) -> Resul
     let client = token_client(env, &cfg.token);
     let balance = client.balance(&env.current_contract_address());
     let locked = read_total_locked(env);
-    let unlocked = balance.saturating_sub(locked);
+    let unlocked = balance.saturating_sub(locked).max(0);
 
     if unlocked > 0 {
         client.transfer(&env.current_contract_address(), &cfg.owner, &unlocked);
@@ -597,7 +597,7 @@ impl AgentVault {
         if cfg.revoked {
             return Err(VaultError::VaultRevoked);
         }
-        if new_lease_end_ts <= env.ledger().timestamp() {
+        if new_lease_end_ts <= env.ledger().timestamp() || new_lease_end_ts <= cfg.lease_end_ts {
             return Err(VaultError::InvalidPolicy);
         }
 
@@ -663,14 +663,14 @@ impl AgentVault {
     pub fn get_remaining_daily(env: Env) -> Result<i128, VaultError> {
         let cfg = read_config(&env)?;
         let spent = Self::get_daily_spent(env);
-        Ok(cfg.daily_cap.saturating_sub(spent))
+        Ok(cfg.daily_cap.saturating_sub(spent).max(0))
     }
 
     pub fn get_balances(env: Env) -> Result<VaultBalances, VaultError> {
         let cfg = read_config(&env)?;
         let total = token_client(&env, &cfg.token).balance(&env.current_contract_address());
         let locked = read_total_locked(&env);
-        let unlocked = total.saturating_sub(locked);
+        let unlocked = total.saturating_sub(locked).max(0);
         Ok(VaultBalances {
             total,
             locked,
@@ -703,6 +703,8 @@ impl AgentVault {
         balance.saturating_sub(locked) >= amount
     }
 
+    /// Returns the cumulative monotonic count of created escrows.
+    /// Does not decrement when escrows are released or refunded.
     pub fn get_escrow_count(env: Env) -> u64 {
         env.storage()
             .instance()

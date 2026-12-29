@@ -11,7 +11,7 @@
  * - Writes public results (ZERO secret keys!) to `deployments/benchmark.json`.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { randomBytes, createHash } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -39,11 +39,60 @@ const RPC_URL = "https://soroban-testnet.stellar.org";
 const HORIZON_URL = "https://horizon-testnet.stellar.org";
 const FRIENDBOT_URL = "https://friendbot.stellar.org";
 const TOKEN_CONTRACT_ID = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
-const WASM_HASH = "66dfe3550e5fc10d69d9796407b859fdc0fa6f3e386989521950d28ee98cfb0c";
 const PQ_CONTEXT = new TextEncoder().encode("flint-orbit-v1");
 const STELLAR_BIN = existsSync("/home/factory/.local/bin/stellar")
   ? "/home/factory/.local/bin/stellar"
   : "stellar";
+
+function getArgValue(name) {
+  const pref = `--${name}=`;
+  const hit = process.argv.find((a) => a.startsWith(pref));
+  return hit ? hit.slice(pref.length).trim() : null;
+}
+
+function getGitCommit() {
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], { cwd: REPO_ROOT, encoding: "utf8" }).trim();
+  } catch {
+    return null;
+  }
+}
+
+function resolveBuildProvenance() {
+  const wasmPathArg = getArgValue("wasm-path");
+  const defaultWasmPath = resolve(REPO_ROOT, "target/wasm32v1-none/release/agent_vault.wasm");
+  const wasmPath = wasmPathArg ? resolve(wasmPathArg) : (existsSync(defaultWasmPath) ? defaultWasmPath : null);
+  let computedHash = null;
+  let wasmBytes = null;
+  if (wasmPath && existsSync(wasmPath)) {
+    const buf = readFileSync(wasmPath);
+    computedHash = createHash("sha256").update(buf).digest("hex");
+    wasmBytes = statSync(wasmPath).size;
+  }
+  const deployHash = existsSync(DEPLOYMENT_FILE)
+    ? JSON.parse(readFileSync(DEPLOYMENT_FILE, "utf8")).wasmHash || null
+    : null;
+  const envHash = existsSync(ENV_FILE) ? parseEnv(readFileSync(ENV_FILE, "utf8")).WASM_HASH || null : null;
+  const explicitHash = getArgValue("wasm-hash") || process.env.WASM_HASH || null;
+  const wasmHash = explicitHash || deployHash || envHash || computedHash;
+  if (!wasmHash) {
+    throw new Error("Unable to resolve WASM hash (pass --wasm-hash or --wasm-path)");
+  }
+  if (wasmPathArg && computedHash && computedHash !== wasmHash) {
+    throw new Error(`WASM provenance mismatch: file sha256=${computedHash} != expected=${wasmHash}`);
+  }
+  return {
+    wasmHash,
+    wasmPath: wasmPath ? wasmPath.replace(`${REPO_ROOT}/`, "") : null,
+    wasmBytes,
+    wasmFileMatchesHash: computedHash ? computedHash === wasmHash : null,
+    sourceCommit: getGitCommit(),
+    verifiedAt: new Date().toISOString(),
+  };
+}
+
+const BUILD_PROVENANCE = resolveBuildProvenance();
+const WASM_HASH = BUILD_PROVENANCE.wasmHash;
 
 const CONTRACT_ERROR_NAMES = {
   1: "AlreadyInitialized",
@@ -95,12 +144,13 @@ function deployFromWasmHash(ownerSecret) {
       "deploy",
       "--wasm-hash",
       WASM_HASH,
-      "--source-account",
-      ownerSecret,
       "--network",
       "testnet",
     ],
-    { encoding: "utf8" }
+    {
+      encoding: "utf8",
+      env: { ...process.env, STELLAR_ACCOUNT: ownerSecret },
+    }
   );
   const lines = out.trim().split(/\r?\n/).filter(Boolean);
   return lines[lines.length - 1].trim().split(/\s+/).pop();
@@ -108,6 +158,7 @@ function deployFromWasmHash(ownerSecret) {
 
 function extractCoreMetrics(metaXdrBase64) {
   const metrics = {};
+  let parseError = null;
   try {
     const meta = xdr.TransactionMeta.fromXDR(metaXdrBase64, "base64");
     const diags = meta.value?.diagnosticEvents || [];
@@ -115,10 +166,11 @@ function extractCoreMetrics(metaXdrBase64) {
     for (const m of s.matchAll(/"core_metrics"\},\{"symbol":"([^"]+)"\}\],"data":\{"u64":"(\d+)"/g)) {
       metrics[m[1]] = Number(m[2]);
     }
-  } catch {
-    // ignore parse failure
+  } catch (err) {
+    parseError = err?.message || String(err);
+    console.warn(`WARNING: failed to parse TransactionMeta core_metrics: ${parseError}`);
   }
-  return metrics;
+  return { metrics, parsed: Object.keys(metrics).length > 0, parseError };
 }
 
 function extractEnvelopeResources(envelopeXdrBase64) {
@@ -241,7 +293,10 @@ async function invokeAndMeasure(server, signer, contractId, method, args = []) {
     if (txRaw.status === "SUCCESS") {
       const confirmLatencyMs = Math.round(performance.now() - tSend);
       const confirmedAt = new Date().toISOString();
-      const coreMetrics = txRaw.resultMetaXdr ? extractCoreMetrics(txRaw.resultMetaXdr) : {};
+      const coreResult = txRaw.resultMetaXdr
+        ? extractCoreMetrics(txRaw.resultMetaXdr)
+        : { metrics: {}, parsed: false, parseError: "resultMetaXdr unavailable" };
+      const coreMetrics = coreResult.metrics;
       const envRes = txRaw.envelopeXdr ? extractEnvelopeResources(txRaw.envelopeXdr) : {};
       // Small retry for Horizon indexing
       let horizonFee = null;
@@ -250,6 +305,13 @@ async function invokeAndMeasure(server, signer, contractId, method, args = []) {
         if (horizonFee) break;
         await new Promise((r) => setTimeout(r, 1000));
       }
+      const sourceLabel = coreResult.parsed && horizonFee
+        ? "TransactionMeta.v4 core_metrics + Horizon fee_charged"
+        : coreResult.parsed
+          ? "TransactionMeta.v4 core_metrics (Horizon fee_charged unavailable)"
+          : horizonFee
+            ? "envelope resources only (core_metrics unavailable) + Horizon fee_charged"
+            : "unavailable (missing core_metrics and Horizon fee_charged)";
       return {
         hash: sent.hash,
         explorerUrl: `https://stellar.expert/explorer/testnet/tx/${sent.hash}`,
@@ -259,17 +321,20 @@ async function invokeAndMeasure(server, signer, contractId, method, args = []) {
         minResourceFeeStroops: simMinFee,
         feeChargedStroops: horizonFee?.feeChargedStroops ?? null,
         feeChargedXlm: horizonFee ? (horizonFee.feeChargedStroops / 1e7).toFixed(7) : null,
-        cpuInsns: coreMetrics.cpu_insn ?? envRes.allocatedInstructions ?? null,
+        cpuInsns: coreMetrics.cpu_insn ?? null,
         allocatedCpuInsns: envRes.allocatedInstructions ?? null,
         memBytes: coreMetrics.mem_byte ?? null,
         invokeTimeMs: coreMetrics.invoke_time_nsecs != null
           ? Number((coreMetrics.invoke_time_nsecs / 1e6).toFixed(3))
           : null,
-        ledgerReadBytes: coreMetrics.ledger_read_byte ?? envRes.diskReadBytes ?? null,
-        ledgerWriteBytes: coreMetrics.ledger_write_byte ?? envRes.writeBytes ?? null,
+        ledgerReadBytes: coreMetrics.ledger_read_byte ?? null,
+        allocatedDiskReadBytes: envRes.diskReadBytes ?? null,
+        ledgerWriteBytes: coreMetrics.ledger_write_byte ?? null,
+        allocatedWriteBytes: envRes.writeBytes ?? null,
         emitEventBytes: coreMetrics.emit_event_byte ?? null,
         envelopeBytes: envRes.envelopeBytes ?? null,
-        source: "Protocol 30 TransactionMeta.v4 core_metrics + Horizon fee_charged",
+        coreMetricsParsed: coreResult.parsed,
+        source: sourceLabel,
       };
     }
     if (txRaw.status === "FAILED") {
@@ -326,52 +391,88 @@ function ratioOf(a, b, digits = 2) {
 }
 
 function parseErrorCode(errorRaw) {
-  const m = String(errorRaw || "").match(/Error\(Contract,\s*#(\d+)\)/);
+  const s = String(errorRaw || "");
+  const m = s.match(/Error\(Contract,\s*#(\d+)\)/);
   if (m) {
     const code = Number(m[1]);
-    return { errorCode: code, errorName: CONTRACT_ERROR_NAMES[code] || `ContractError#${code}` };
+    return { errorType: "Contract", errorCode: code, errorName: CONTRACT_ERROR_NAMES[code] || `ContractError#${code}` };
   }
-  if (String(errorRaw).includes("Error(Crypto, InvalidInput)")) {
-    return { errorCode: "CRYPTO_INVALID_INPUT", errorName: "MlDsa44SignatureRejected" };
+  if (s.includes("Error(Crypto, InvalidInput)")) {
+    return { errorType: "Crypto", errorCode: "CRYPTO_INVALID_INPUT", errorName: "MlDsa44SignatureRejected" };
   }
-  if (String(errorRaw).includes("Error(Auth,")) {
-    return { errorCode: "AUTH_FAILED", errorName: "AuthRequired" };
+  if (s.includes("Error(Auth,")) {
+    return { errorType: "Auth", errorCode: "AUTH_FAILED", errorName: "AuthRequired" };
   }
-  return { errorCode: "HOST_TRAP", errorName: "HostError" };
+  return { errorType: "Host", errorCode: "HOST_TRAP", errorName: "HostError" };
+}
+
+function matchesExpectedError(parsed, expectSubstr) {
+  if (!expectSubstr) return true;
+  if (expectSubstr.startsWith("#")) {
+    const expectedCode = Number(expectSubstr.slice(1));
+    return parsed.errorType === "Contract" && parsed.errorCode === expectedCode;
+  }
+  if (expectSubstr === "Crypto") {
+    return parsed.errorType === "Crypto" && parsed.errorCode === "CRYPTO_INVALID_INPUT";
+  }
+  if (expectSubstr === "Auth") {
+    return parsed.errorType === "Auth" && parsed.errorCode === "AUTH_FAILED";
+  }
+  return false;
 }
 
 async function runCase(server, accCache, { id, category, label, sourcePub, contractId, method, args, expectSubstr, authMode }) {
   const t0 = performance.now();
-  const acc = accCache.get(sourcePub) || await server.getAccount(sourcePub);
-  accCache.set(sourcePub, acc);
-  const contract = new Contract(contractId);
-  const tx = new TransactionBuilder(acc, {
-    fee: "10000",
-    networkPassphrase: Networks.TESTNET,
-  })
-    .addOperation(contract.call(method, ...args))
-    .setTimeout(30)
-    .build();
-  const simParams = authMode ? { transaction: tx.toXDR(), authMode } : { transaction: tx.toXDR() };
-  const raw = await rawRpc("simulateTransaction", simParams);
-  const latencyMs = Math.round(performance.now() - t0);
-  const blocked = Boolean(raw.error);
-  const errorRaw = raw.error || "UNEXPECTED_SUCCESS";
-  const parsed = blocked ? parseErrorCode(errorRaw) : { errorCode: "BYPASS", errorName: "BYPASS" };
-  const matched = blocked && (!expectSubstr || errorRaw.includes(expectSubstr));
-  return {
-    id,
-    category,
-    label,
-    method,
-    blocked,
-    matchedExpected: matched,
-    errorCode: parsed.errorCode,
-    errorName: parsed.errorName,
-    errorSummary: String(errorRaw).split("\n")[0].slice(0, 140),
-    latencyMs,
-    ledger: raw.latestLedger,
-  };
+  try {
+    const acc = accCache.get(sourcePub) || await server.getAccount(sourcePub);
+    accCache.set(sourcePub, acc);
+    const contract = new Contract(contractId);
+    const tx = new TransactionBuilder(acc, {
+      fee: "10000",
+      networkPassphrase: Networks.TESTNET,
+    })
+      .addOperation(contract.call(method, ...args))
+      .setTimeout(30)
+      .build();
+    const simParams = authMode ? { transaction: tx.toXDR(), authMode } : { transaction: tx.toXDR() };
+    const raw = await rawRpc("simulateTransaction", simParams);
+    const latencyMs = Math.round(performance.now() - t0);
+    const blocked = Boolean(raw.error);
+    const errorRaw = raw.error || "UNEXPECTED_SUCCESS";
+    const parsed = blocked ? parseErrorCode(errorRaw) : { errorType: "None", errorCode: "BYPASS", errorName: "BYPASS" };
+    const matched = blocked && matchesExpectedError(parsed, expectSubstr);
+    return {
+      id,
+      category,
+      label,
+      method,
+      blocked,
+      infraError: false,
+      matchedExpected: matched,
+      expectedError: expectSubstr || null,
+      errorCode: parsed.errorCode,
+      errorName: parsed.errorName,
+      errorSummary: String(errorRaw).split("\n")[0].slice(0, 140),
+      latencyMs,
+      ledger: raw.latestLedger,
+    };
+  } catch (err) {
+    return {
+      id,
+      category,
+      label,
+      method,
+      blocked: false,
+      infraError: true,
+      matchedExpected: false,
+      expectedError: expectSubstr || null,
+      errorCode: "INFRA_ERROR",
+      errorName: "InfraError",
+      errorSummary: String(err?.message || err).slice(0, 140),
+      latencyMs: Math.round(performance.now() - t0),
+      ledger: null,
+    };
+  }
 }
 
 async function runMultiPairBenchmark(server, pairsCount) {
@@ -388,7 +489,11 @@ async function runMultiPairBenchmark(server, pairsCount) {
   }
 
   const latest = await server.getLatestLedger();
-  console.log(`[1/4] Connected to Stellar Testnet ledger #${latest.sequence} (Protocol ${latest.protocolVersion})`);
+  const observedProtocol = Number(latest.protocolVersion);
+  if (!Number.isFinite(observedProtocol) || observedProtocol < 30) {
+    throw new Error(`Expected Stellar Protocol >= 30 for CAP-0087 ML-DSA-44, observed Protocol ${observedProtocol}`);
+  }
+  console.log(`[1/4] Connected to Stellar Testnet ledger #${latest.sequence} (observed Protocol ${observedProtocol})`);
   console.log(`      Running n=${pairsCount} repeated live Ed25519 revoke() vs CAP-0087 ML-DSA-44 pq_revoke() pairs`);
   console.log("      (Using strictly disposable Testnet contracts — ARENA_VAULT_ID is NEVER touched.)");
 
@@ -526,14 +631,30 @@ async function runMultiPairBenchmark(server, pairsCount) {
   const repEd = pickMedianRun(edRuns);
   const repPq = pickMedianRun(pqRuns);
 
+  const pqInvokeMed = pqStats.invokeTimeMs?.median;
+  const pqInvokeP95 = pqStats.invokeTimeMs?.p95;
+  const pqFeeMed = pqStats.feeChargedStroops?.median;
+  const measuredNote = `Measured n=${pairsCount} paired runs on observed Protocol ${observedProtocol}: ` +
+    `ML-DSA-44 invoke median=${pqInvokeMed ?? "N/A"} ms (p95=${pqInvokeP95 ?? "N/A"} ms), ` +
+    `fee median=${pqFeeMed ?? "N/A"} stroops (${medianRatios.feeMultiplier ?? "N/A"}x Ed25519 median).`;
+
+  const historicalWasmHash = existingBench?.wasmHash && existingBench.wasmHash !== WASM_HASH
+    ? existingBench.wasmHash
+    : (existingBench?.buildProvenance?.historicalWasmHash || null);
+
   const benchmark = {
     schema: "flint-orbit-benchmark/v2",
     generatedAt: new Date().toISOString(),
     network: "stellar:testnet",
-    protocolVersion: Number(latest.protocolVersion),
+    protocolVersion: observedProtocol,
     ledgerSequence: Number(latest.sequence),
     wasmHash: WASM_HASH,
-    measurementSource: `Live Stellar Protocol 30 Testnet TransactionMeta.v4 diagnosticEvents (core_metrics) + Horizon fee_charged (n=${pairsCount} repeated pairs)`,
+    buildProvenance: {
+      ...BUILD_PROVENANCE,
+      historicalWasmHash,
+      adversarialSuiteWasmHash: existingBench?.buildProvenance?.adversarialSuiteWasmHash || existingBench?.wasmHash || null,
+    },
+    measurementSource: `Live Stellar Protocol ${observedProtocol} Testnet TransactionMeta.v4 diagnosticEvents (core_metrics) + Horizon fee_charged (n=${pairsCount} repeated pairs)`,
     vaults: {
       benchmarkEd25519Vault: repEd.contractId,
       benchmarkPqVault: repPq.contractId,
@@ -571,8 +692,8 @@ async function runMultiPairBenchmark(server, pairsCount) {
     },
     comparison: {
       ed25519VsMlDsa44: medianRatios,
-      basis: `median of n=${pairsCount} paired live Stellar Protocol 30 Testnet runs`,
-      note: "CAP-0087 host-native ML-DSA-44 verification executes inside Soroban core host in under 1 ms while costing pennies of a cent in XLM.",
+      basis: `median of n=${pairsCount} paired live Stellar Protocol ${observedProtocol} Testnet runs`,
+      note: measuredNote,
     },
     ...(existingBench?.adversarialSuite ? { adversarialSuite: existingBench.adversarialSuite } : {}),
   };
@@ -598,7 +719,11 @@ async function main() {
     return;
   }
   const latest = await server.getLatestLedger();
-  console.log(`[1/6] Connected to Stellar Testnet ledger #${latest.sequence} (Protocol ${latest.protocolVersion})`);
+  const observedProtocol = Number(latest.protocolVersion);
+  if (!Number.isFinite(observedProtocol) || observedProtocol < 30) {
+    throw new Error(`Expected Stellar Protocol >= 30 for CAP-0087 ML-DSA-44, observed Protocol ${observedProtocol}`);
+  }
+  console.log(`[1/6] Connected to Stellar Testnet ledger #${latest.sequence} (observed Protocol ${observedProtocol})`);
 
   // Disposable fresh Testnet-only keypairs for benchmarking (never persisted!)
   const owner = Keypair.random();
@@ -947,8 +1072,8 @@ async function main() {
     ["All-zero 2,420-byte signature", Buffer.alloc(2420, 0x00)],
     ["All-0xFF 2,420-byte signature", Buffer.alloc(2420, 0xff)],
     ["Valid sig from wrong ML-DSA-44 keypair", Buffer.from(wrongKeySig)],
+    ["Valid sig over tampered domain/message byte", Buffer.from(wrongMsgSig)],
   ];
-  // Wait: verify wrongMsgSig in replay/nonce section or add it; exact 10 here!
   for (const [label, sigBuf] of pqForgeries) {
     cases.push({
       category: "pq_ml_dsa_44_forgery",
@@ -1049,6 +1174,9 @@ async function main() {
   const totalCases = results.length;
   const blockedCount = results.filter((r) => r.blocked).length;
   const matchedCount = results.filter((r) => r.matchedExpected).length;
+  const infraErrorCount = results.filter((r) => r.infraError).length;
+  const unexpectedPassCount = results.filter((r) => !r.blocked && !r.infraError).length;
+  const mismatchedErrorCount = results.filter((r) => r.blocked && !r.matchedExpected).length;
 
   // Category rollup
   const categoryMap = {};
@@ -1076,14 +1204,22 @@ async function main() {
       : null,
   };
 
+  const measuredSingleNote = `Observed Protocol ${observedProtocol} single-run lifecycle measurement: ` +
+    `ML-DSA-44 invoke=${benchPqRevoke.invokeTimeMs ?? "N/A"} ms, ` +
+    `fee=${benchPqRevoke.feeChargedStroops ?? "N/A"} stroops (${ratios.feeMultiplier ?? "N/A"}x Ed25519).`;
+
   const benchmark = {
     schema: "flint-orbit-benchmark/v1",
     generatedAt: new Date().toISOString(),
     network: "stellar:testnet",
-    protocolVersion: Number(latest.protocolVersion),
+    protocolVersion: observedProtocol,
     ledgerSequence: Number(latest.sequence),
     wasmHash: WASM_HASH,
-    measurementSource: "Live Stellar Protocol 30 Testnet TransactionMeta.v4 diagnosticEvents (core_metrics) + Horizon fee_charged",
+    buildProvenance: {
+      ...BUILD_PROVENANCE,
+      adversarialSuiteWasmHash: WASM_HASH,
+    },
+    measurementSource: `Live Stellar Protocol ${observedProtocol} Testnet TransactionMeta.v4 diagnosticEvents (core_metrics) + Horizon fee_charged`,
     vaults: {
       benchmarkEd25519Vault: edVaultId,
       benchmarkPqVault: pqVaultId,
@@ -1104,14 +1240,17 @@ async function main() {
     },
     comparison: {
       ed25519VsMlDsa44: ratios,
-      note: "CAP-0087 host-native ML-DSA-44 verification executes inside Soroban core host in under 1 ms while costing pennies of a cent in XLM.",
+      note: measuredSingleNote,
     },
     adversarialSuite: {
       totalCases,
       blockedCases: blockedCount,
       matchedExpectedCases: matchedCount,
-      bypassCount: totalCases - blockedCount,
-      bypassRatePct: Number((((totalCases - blockedCount) / totalCases) * 100).toFixed(2)),
+      unexpectedPassCount,
+      mismatchedErrorCount,
+      infraErrorCount,
+      bypassCount: unexpectedPassCount,
+      bypassRatePct: Number(((unexpectedPassCount / totalCases) * 100).toFixed(2)),
       categories: categoryMap,
       cases: results,
     },
@@ -1121,10 +1260,14 @@ async function main() {
   writeFileSync(BENCHMARK_FILE, JSON.stringify(benchmark, null, 2));
 
   console.log(`\nDONE! Wrote ${BENCHMARK_FILE}`);
-  console.log(`Suite: ${blockedCount}/${totalCases} blocked (${matchedCount} matched exact expected error), 0% bypass = ${blockedCount === totalCases}`);
+  console.log(`Suite: ${matchedCount}/${totalCases} exact expected rejections (${unexpectedPassCount} unexpected pass, ${mismatchedErrorCount} mismatched, ${infraErrorCount} infra error)`);
   console.log(`Ed25519 revoke: cpu=${benchEdRevoke.cpuInsns}, mem=${benchEdRevoke.memBytes}, fee=${benchEdRevoke.feeChargedStroops} stroops, invoke=${benchEdRevoke.invokeTimeMs}ms, env=${benchEdRevoke.envelopeBytes}B`);
   console.log(`ML-DSA-44 pq_revoke: cpu=${benchPqRevoke.cpuInsns}, mem=${benchPqRevoke.memBytes}, fee=${benchPqRevoke.feeChargedStroops} stroops, invoke=${benchPqRevoke.invokeTimeMs}ms, env=${benchPqRevoke.envelopeBytes}B`);
   console.log(`Ratios: pk=${ratios.pubkeySizeMultiplier}x, sig=${ratios.signatureSizeMultiplier}x, cpu=${ratios.cpuMultiplier}x, mem=${ratios.memMultiplier}x, fee=${ratios.feeMultiplier}x`);
+  if (unexpectedPassCount > 0 || mismatchedErrorCount > 0 || infraErrorCount > 0) {
+    console.error("BENCHMARK SUITE FAILED ACCEPTANCE GATES!");
+    process.exit(1);
+  }
 }
 
 main().catch((err) => {

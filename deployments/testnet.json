@@ -6,7 +6,11 @@
   "horizonUrl": "https://horizon-testnet.stellar.org",
   "explorerBase": "https://stellar.expert/explorer/testnet",
   "tokenContractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
-  "wasmHash": "66dfe3550e5fc10d69d9796407b859fdc0fa6f3e386989521950d28ee98cfb0c",
+  "wasmHash": "782b2697c3cdafb37e2956c9e71efe1e842d0c944a5273d46ead773d5c30c58c",
+  "wasmSizeBytes": 18650,
+  "activeArenaVaultContractId": "CDTARBO4Y2UFZMACR7ARLQ6YZWOHCZBMEBEYP2PYB263DQA4UPX6T6YW",
+  "previousArenaVaultContractId": "CB6CJ3QP2UZUD3NBHNWHNQTM4CXJBIXONNRDVSGH6QME2MW6MER6EBMC",
+  "historicalWasmHash": "66dfe3550e5fc10d69d9796407b859fdc0fa6f3e386989521950d28ee98cfb0c",
   "vaultContractId": "CDYDPXEAFKXVAAAEII262VTTDUIG7YHLEQ3NACOMEOR73NNHVRYPYIPX",
   "pqDemoVaultContractId": "CAS7FBI3X23TG33OSMZS3X2T46KWTSXF75Z3CNT57M6KZOPALGODDXF4",
   "ownerPublicKey": "GBCXWUDSNOI5NM753HNBAAFTSR6BKS5RIU3XMMY47BEXOTJLWEFRODCT",
@@ -71,6 +75,36 @@
       "hash": "9187c8acb1004b1f589d345ee48cfc32694a1900fd05fdd58fdef132b0bdc84a",
       "explorerUrl": "https://stellar.expert/explorer/testnet/tx/9187c8acb1004b1f589d345ee48cfc32694a1900fd05fdd58fdef132b0bdc84a",
       "note": "Relayer triggers live CAP-0087 ML-DSA-44 kill-switch; sweeps 2.0 XLM back to owner"
+    },
+    "v2_2_upload_wasm": {
+      "hash": "f4ec4a90d810504e4b4f3e6aeb6d7c9180dcc54a0d09dbca34ef0c7c58dc68a8",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/f4ec4a90d810504e4b4f3e6aeb6d7c9180dcc54a0d09dbca34ef0c7c58dc68a8",
+      "note": "Upload optimized v2.2 Protocol 30 agent_vault.wasm (18,650 bytes, SHA-256 782b2697...c58c)"
+    },
+    "v2_2_deploy_arena_vault": {
+      "hash": "574b48d02fc0482f5e976a382759877121660a36694d1e8fdeedb2e3e2c53c9b",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/574b48d02fc0482f5e976a382759877121660a36694d1e8fdeedb2e3e2c53c9b",
+      "note": "Deploy active v2.2 Arena Vault CDTARBO4Y2UFZMACR7ARLQ6YZWOHCZBMEBEYP2PYB263DQA4UPX6T6YW"
+    },
+    "v2_2_arena_init": {
+      "hash": "458353ccd02e3b63eb7a7c55ef3d005dc72716b1c27a59110958479455ff4e05",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/458353ccd02e3b63eb7a7c55ef3d005dc72716b1c27a59110958479455ff4e05",
+      "note": "Initialize active v2.2 Arena Vault (0.5 XLM/tx, 50 XLM/day, 180-day lease)"
+    },
+    "v2_2_arena_deposit": {
+      "hash": "b1294bddfd84d6582eca892f4605ae440cff3e4865146809bdca944b7eb61341",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/b1294bddfd84d6582eca892f4605ae440cff3e4865146809bdca944b7eb61341",
+      "note": "Deposit 100.0 XLM (1,000,000,000 stroops) into active v2.2 Arena Vault"
+    },
+    "v2_2_arena_set_pq_guard": {
+      "hash": "fd63e437191c47244e95edb8cf98f8f3912ea44f16c2033f651070710744697e",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/fd63e437191c47244e95edb8cf98f8f3912ea44f16c2033f651070710744697e",
+      "note": "Register 1312-byte ML-DSA-44 public key on active v2.2 Arena Vault"
+    },
+    "v2_2_arena_sentinel_escrow": {
+      "hash": "4121ab59c1c4b368330ca80b239a8fd6e3d27cf4ae7c40f2dfbfcf08281ab104",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/4121ab59c1c4b368330ca80b239a8fd6e3d27cf4ae7c40f2dfbfcf08281ab104",
+      "note": "Create 0.01 XLM sentinel open escrow on active v2.2 Arena Vault"
     }
   },
   "negativeChecks": {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Flint Orbit v2.1 — Live Production Red-Team Attack Arena, Genuine HTTP 402 x402 Bridge & MCP Server
+ * Flint Orbit v2.2 — Live Production Red-Team Attack Arena, Genuine HTTP 402 x402 Bridge & MCP Server
  *
  * Binds strictly to 127.0.0.1:8795 (fronted by Caddy at https://r7ai.xyz/orbit).
  * Uses ONLY dedicated Stellar TESTNET-ONLY keypairs from `.local/testnet_arena.env`.
@@ -645,12 +645,15 @@ async function getLiveStatus(force = false) {
         dailyRemainingStroops: remainingDailyStroops.toString(),
         dailyRemainingXlm: formatXlm(remainingDailyStroops),
         escrowCount: Number(escrowCount),
+        wasmHash: getEnv("WASM_HASH") || deployManifest.wasmHash || null,
       },
       historicalProofs: {
+        previousArenaVault: getEnv("PREVIOUS_ARENA_VAULT_ID") || deployManifest.previousArenaVaultContractId || null,
         originalMainVault: deployManifest.vaultContractId || null,
         originalPqDemoVault: deployManifest.pqDemoVaultContractId || null,
         originalPqRevokeTx: deployManifest.transactions?.pq_revoke_live?.hash || null,
-        wasmHash: deployManifest.wasmHash || getEnv("WASM_HASH"),
+        historicalWasmHash: deployManifest.historicalWasmHash || null,
+        wasmHash: getEnv("WASM_HASH") || deployManifest.wasmHash || null,
       },
       allowedX402Hosts: [...ALLOWED_X402_HOSTS],
       x402PriceXlm: formatXlm(X402_PRICE_STROOPS),
@@ -1740,7 +1743,7 @@ async function handleRequest(req, res) {
       return sendJson(res, 200, {
         ok: true,
         service: "flint-orbit",
-        version: "2.1.0",
+        version: "2.2.0",
         vault: ARENA_VAULT_ID,
         txQueueDepth,
       });
@@ -1826,7 +1829,7 @@ async function handleRequest(req, res) {
       if (req.method === "GET") {
         return sendJson(res, 200, {
           name: "flint-orbit-mcp",
-          version: "2.1.0",
+          version: "2.2.0",
           protocolVersion: MCP_PROTOCOL_VERSION,
           transport: "streamable-http",
           endpoint: "https://r7ai.xyz/orbit/mcp",
@@ -1848,7 +1851,7 @@ async function handleRequest(req, res) {
               result: {
                 protocolVersion: MCP_PROTOCOL_VERSION,
                 capabilities: { tools: { listChanged: false } },
-                serverInfo: { name: "flint-orbit-mcp", version: "2.1.0" },
+                serverInfo: { name: "flint-orbit-mcp", version: "2.2.0" },
               },
             };
           }
@@ -1951,5 +1954,5 @@ const server = http.createServer(handleRequest);
 server.keepAliveTimeout = 65_000;
 server.headersTimeout = 70_000;
 server.listen(PORT, HOST, () => {
-  console.log(`flint-orbit v2.1.0 listening on http://${HOST}:${PORT} (vault=${ARENA_VAULT_ID})`);
+  console.log(`flint-orbit v2.2.0 listening on http://${HOST}:${PORT} (vault=${ARENA_VAULT_ID})`);
 });
