@@ -16,6 +16,8 @@ agent-demo/node_modules/
 *keys.json
 .stellar/
 tmp-keys/
+.local/
+*.jsonl
 test_snapshots/
 contracts/**/test_snapshots/
 
