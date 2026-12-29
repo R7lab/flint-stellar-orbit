@@ -556,15 +556,139 @@ function buildCounters(totalBalanceStroops = null) {
 }
 
 // Coalesced live Soroban vault status (8s TTL, single in-flight promise, monotonic sequence guard)
+// + 1 automatic retry (600ms backoff) & stale-cache fallback on transient public RPC errors.
+const STATUS_RETRY_BACKOFF_MS = 600;
+const TRANSIENT_RPC_RE = /preflight queue full|\b429\b|\b503\b|timeout|timed out|econnreset|etimedout|fetch failed/i;
+function isTransientRpcError(err) {
+  const msg = String(err?.message || err || "");
+  const code = String(err?.code || err?.cause?.code || "");
+  return TRANSIENT_RPC_RE.test(msg) || TRANSIENT_RPC_RE.test(code);
+}
+function sleepMs(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 let statusCache = { ts: 0, seq: 0, data: null };
+let lastGoodStatus = null;
+let lastGoodTs = 0;
+let lastGoodSeq = 0;
 let statusInFlight = null;
 let statusSeqCounter = 0;
 
-function decorateStatus(base) {
-  return {
+function decorateStatus(base, staleMeta = null) {
+  const out = {
     ...base,
     counters: buildCounters(base.vault.balanceTotalStroops),
     recentEvents: [...recentEvents].reverse().slice(0, 15),
+  };
+  if (staleMeta) {
+    out.stale = true;
+    out.staleReason = staleMeta.staleReason;
+    out.staleAgeSec = staleMeta.staleAgeSec;
+  }
+  return out;
+}
+
+function handleStatusFailure(err) {
+  if (isTransientRpcError(err)) {
+    if (lastGoodStatus) {
+      const staleAgeSec = Math.max(0, Math.round((Date.now() - lastGoodTs) / 1000));
+      console.warn(
+        `[${new Date().toISOString()}] /api/status serving stale cache (age=${staleAgeSec}s) after transient RPC error: ${err.message}`
+      );
+      return decorateStatus(lastGoodStatus, {
+        staleReason: "transient_rpc_backoff",
+        staleAgeSec,
+      });
+    }
+    throw Object.assign(
+      new Error(`Transient Soroban RPC error (no cached snapshot available): ${err.message}`),
+      { status: 503 }
+    );
+  }
+  throw err;
+}
+
+async function fetchOnChainStatusBase() {
+  const latest = await withTimeout(rpcServer.getLatestLedger(), 12000, "getLatestLedger");
+  const [cfg, balances, dailySpent, escrowCount, hasPqGuard, pqNonce] = await withTimeout(
+    Promise.all([
+      simulateRead(agentKp.publicKey(), ARENA_VAULT_ID, "get_config"),
+      simulateRead(agentKp.publicKey(), ARENA_VAULT_ID, "get_balances"),
+      simulateRead(agentKp.publicKey(), ARENA_VAULT_ID, "get_daily_spent"),
+      simulateRead(agentKp.publicKey(), ARENA_VAULT_ID, "get_escrow_count"),
+      simulateRead(agentKp.publicKey(), ARENA_VAULT_ID, "has_pq_guard"),
+      simulateRead(agentKp.publicKey(), ARENA_VAULT_ID, "get_pq_nonce"),
+    ]),
+    15000,
+    "vault status RPC fanout"
+  );
+
+  const totalStroops = toBigIntSafe(balances.total);
+  const lockedStroops = toBigIntSafe(balances.locked);
+  const unlockedStroops = toBigIntSafe(balances.unlocked);
+  const perTxStroops = toBigIntSafe(cfg.per_tx_cap);
+  const dailyCapStroops = toBigIntSafe(cfg.daily_cap);
+  const spentStroops = toBigIntSafe(dailySpent);
+  const remainingDailyStroops = dailyCapStroops > spentStroops ? dailyCapStroops - spentStroops : 0n;
+
+  return {
+    ok: true,
+    network: "stellar:testnet",
+    protocolVersion: Number(latest.protocolVersion),
+    ledgerSequence: Number(latest.sequence),
+    syncedAt: new Date().toISOString(),
+    x402Protocol: {
+      scheme: X402_SCHEME,
+      settlementModel: "2-tx verifiable escrowed settlement",
+      challengeEndpoint: "/orbit/api/pqc-paid?host=stellar.org",
+      specHashFormula: 'SHA256(resource + ":" + payTo + ":" + amountStroops)',
+    },
+    signerModel: {
+      mode: "testnet-arena-demo",
+      note: "Demo arena holds isolated Testnet-only keys for interactive judge simulations; production deployments isolate owner, PQ watchtower, agent, and payee signers.",
+    },
+    vault: {
+      contractId: ARENA_VAULT_ID,
+      explorerUrl: `https://stellar.expert/explorer/testnet/contract/${ARENA_VAULT_ID}`,
+      ownerPublicKey: ownerPublic || String(cfg.owner),
+      agentPublicKey: agentKp.publicKey(),
+      payeePublicKey: payeeKp.publicKey(),
+      tokenContractId: TOKEN_CONTRACT_ID,
+      revoked: Boolean(cfg.revoked),
+      hasPqGuard: Boolean(hasPqGuard),
+      pqAlgorithm: "ML-DSA-44 (NIST FIPS 204 / CAP-0087)",
+      pqNonce: Number(pqNonce),
+      leaseEndTs: Number(cfg.lease_end_ts),
+      leaseEndIso: new Date(Number(cfg.lease_end_ts) * 1000).toISOString(),
+      balanceTotalStroops: totalStroops.toString(),
+      balanceTotalXlm: formatXlm(totalStroops),
+      balanceLockedStroops: lockedStroops.toString(),
+      balanceLockedXlm: formatXlm(lockedStroops),
+      balanceUnlockedStroops: unlockedStroops.toString(),
+      balanceUnlockedXlm: formatXlm(unlockedStroops),
+      perTxCapStroops: perTxStroops.toString(),
+      perTxCapXlm: formatXlm(perTxStroops),
+      dailyCapStroops: dailyCapStroops.toString(),
+      dailyCapXlm: formatXlm(dailyCapStroops),
+      dailySpentStroops: spentStroops.toString(),
+      dailySpentXlm: formatXlm(spentStroops),
+      dailyRemainingStroops: remainingDailyStroops.toString(),
+      dailyRemainingXlm: formatXlm(remainingDailyStroops),
+      escrowCount: Number(escrowCount),
+      wasmHash: getEnv("WASM_HASH") || deployManifest.wasmHash || null,
+    },
+    historicalProofs: {
+      previousArenaVault: getEnv("PREVIOUS_ARENA_VAULT_ID") || deployManifest.previousArenaVaultContractId || null,
+      originalMainVault: deployManifest.vaultContractId || null,
+      originalPqDemoVault: deployManifest.pqDemoVaultContractId || null,
+      originalPqRevokeTx: deployManifest.transactions?.pq_revoke_live?.hash || null,
+      historicalWasmHash: deployManifest.historicalWasmHash || null,
+      wasmHash: getEnv("WASM_HASH") || deployManifest.wasmHash || null,
+    },
+    allowedX402Hosts: [...ALLOWED_X402_HOSTS],
+    x402PriceXlm: formatXlm(X402_PRICE_STROOPS),
+    x402PriceStroops: X402_PRICE_STROOPS.toString(),
   };
 }
 
@@ -574,100 +698,43 @@ async function getLiveStatus(force = false) {
     return decorateStatus(statusCache.data);
   }
   if (statusInFlight) {
-    return decorateStatus(await statusInFlight);
+    try {
+      return decorateStatus(await statusInFlight);
+    } catch (err) {
+      return handleStatusFailure(err);
+    }
   }
 
   const mySeq = ++statusSeqCounter;
   statusInFlight = (async () => {
-    const latest = await withTimeout(rpcServer.getLatestLedger(), 12000, "getLatestLedger");
-    const [cfg, balances, dailySpent, escrowCount, hasPqGuard, pqNonce] = await withTimeout(
-      Promise.all([
-        simulateRead(agentKp.publicKey(), ARENA_VAULT_ID, "get_config"),
-        simulateRead(agentKp.publicKey(), ARENA_VAULT_ID, "get_balances"),
-        simulateRead(agentKp.publicKey(), ARENA_VAULT_ID, "get_daily_spent"),
-        simulateRead(agentKp.publicKey(), ARENA_VAULT_ID, "get_escrow_count"),
-        simulateRead(agentKp.publicKey(), ARENA_VAULT_ID, "has_pq_guard"),
-        simulateRead(agentKp.publicKey(), ARENA_VAULT_ID, "get_pq_nonce"),
-      ]),
-      15000,
-      "vault status RPC fanout"
-    );
-
-    const totalStroops = toBigIntSafe(balances.total);
-    const lockedStroops = toBigIntSafe(balances.locked);
-    const unlockedStroops = toBigIntSafe(balances.unlocked);
-    const perTxStroops = toBigIntSafe(cfg.per_tx_cap);
-    const dailyCapStroops = toBigIntSafe(cfg.daily_cap);
-    const spentStroops = toBigIntSafe(dailySpent);
-    const remainingDailyStroops = dailyCapStroops > spentStroops ? dailyCapStroops - spentStroops : 0n;
-
-    const base = {
-      ok: true,
-      network: "stellar:testnet",
-      protocolVersion: Number(latest.protocolVersion),
-      ledgerSequence: Number(latest.sequence),
-      syncedAt: new Date().toISOString(),
-      x402Protocol: {
-        scheme: X402_SCHEME,
-        settlementModel: "2-tx verifiable escrowed settlement",
-        challengeEndpoint: "/orbit/api/pqc-paid?host=stellar.org",
-        specHashFormula: 'SHA256(resource + ":" + payTo + ":" + amountStroops)',
-      },
-      signerModel: {
-        mode: "testnet-arena-demo",
-        note: "Demo arena holds isolated Testnet-only keys for interactive judge simulations; production deployments isolate owner, PQ watchtower, agent, and payee signers.",
-      },
-      vault: {
-        contractId: ARENA_VAULT_ID,
-        explorerUrl: `https://stellar.expert/explorer/testnet/contract/${ARENA_VAULT_ID}`,
-        ownerPublicKey: ownerPublic || String(cfg.owner),
-        agentPublicKey: agentKp.publicKey(),
-        payeePublicKey: payeeKp.publicKey(),
-        tokenContractId: TOKEN_CONTRACT_ID,
-        revoked: Boolean(cfg.revoked),
-        hasPqGuard: Boolean(hasPqGuard),
-        pqAlgorithm: "ML-DSA-44 (NIST FIPS 204 / CAP-0087)",
-        pqNonce: Number(pqNonce),
-        leaseEndTs: Number(cfg.lease_end_ts),
-        leaseEndIso: new Date(Number(cfg.lease_end_ts) * 1000).toISOString(),
-        balanceTotalStroops: totalStroops.toString(),
-        balanceTotalXlm: formatXlm(totalStroops),
-        balanceLockedStroops: lockedStroops.toString(),
-        balanceLockedXlm: formatXlm(lockedStroops),
-        balanceUnlockedStroops: unlockedStroops.toString(),
-        balanceUnlockedXlm: formatXlm(unlockedStroops),
-        perTxCapStroops: perTxStroops.toString(),
-        perTxCapXlm: formatXlm(perTxStroops),
-        dailyCapStroops: dailyCapStroops.toString(),
-        dailyCapXlm: formatXlm(dailyCapStroops),
-        dailySpentStroops: spentStroops.toString(),
-        dailySpentXlm: formatXlm(spentStroops),
-        dailyRemainingStroops: remainingDailyStroops.toString(),
-        dailyRemainingXlm: formatXlm(remainingDailyStroops),
-        escrowCount: Number(escrowCount),
-        wasmHash: getEnv("WASM_HASH") || deployManifest.wasmHash || null,
-      },
-      historicalProofs: {
-        previousArenaVault: getEnv("PREVIOUS_ARENA_VAULT_ID") || deployManifest.previousArenaVaultContractId || null,
-        originalMainVault: deployManifest.vaultContractId || null,
-        originalPqDemoVault: deployManifest.pqDemoVaultContractId || null,
-        originalPqRevokeTx: deployManifest.transactions?.pq_revoke_live?.hash || null,
-        historicalWasmHash: deployManifest.historicalWasmHash || null,
-        wasmHash: getEnv("WASM_HASH") || deployManifest.wasmHash || null,
-      },
-      allowedX402Hosts: [...ALLOWED_X402_HOSTS],
-      x402PriceXlm: formatXlm(X402_PRICE_STROOPS),
-      x402PriceStroops: X402_PRICE_STROOPS.toString(),
-    };
-
-    if (mySeq >= statusCache.seq) {
-      statusCache = { ts: Date.now(), seq: mySeq, data: base };
+    let base;
+    try {
+      base = await fetchOnChainStatusBase();
+    } catch (firstErr) {
+      if (!isTransientRpcError(firstErr)) throw firstErr;
+      console.warn(
+        `[${new Date().toISOString()}] /api/status transient RPC error (${firstErr.message}); retrying once in ${STATUS_RETRY_BACKOFF_MS}ms`
+      );
+      await sleepMs(STATUS_RETRY_BACKOFF_MS);
+      base = await fetchOnChainStatusBase();
     }
-    return statusCache.data;
+
+    const fetchedAt = Date.now();
+    if (mySeq >= statusCache.seq) {
+      statusCache = { ts: fetchedAt, seq: mySeq, data: base };
+    }
+    if (mySeq >= lastGoodSeq) {
+      lastGoodStatus = base;
+      lastGoodTs = fetchedAt;
+      lastGoodSeq = mySeq;
+    }
+    return statusCache.data || base;
   })();
 
   try {
     return decorateStatus(await statusInFlight);
+  } catch (err) {
+    return handleStatusFailure(err);
   } finally {
     statusInFlight = null;
   }
@@ -1743,7 +1810,7 @@ async function handleRequest(req, res) {
       return sendJson(res, 200, {
         ok: true,
         service: "flint-orbit",
-        version: "2.2.0",
+        version: "2.2.1",
         vault: ARENA_VAULT_ID,
         txQueueDepth,
       });
@@ -1829,7 +1896,7 @@ async function handleRequest(req, res) {
       if (req.method === "GET") {
         return sendJson(res, 200, {
           name: "flint-orbit-mcp",
-          version: "2.2.0",
+          version: "2.2.1",
           protocolVersion: MCP_PROTOCOL_VERSION,
           transport: "streamable-http",
           endpoint: "https://r7ai.xyz/orbit/mcp",
@@ -1851,7 +1918,7 @@ async function handleRequest(req, res) {
               result: {
                 protocolVersion: MCP_PROTOCOL_VERSION,
                 capabilities: { tools: { listChanged: false } },
-                serverInfo: { name: "flint-orbit-mcp", version: "2.2.0" },
+                serverInfo: { name: "flint-orbit-mcp", version: "2.2.1" },
               },
             };
           }
@@ -1954,5 +2021,5 @@ const server = http.createServer(handleRequest);
 server.keepAliveTimeout = 65_000;
 server.headersTimeout = 70_000;
 server.listen(PORT, HOST, () => {
-  console.log(`flint-orbit v2.2.0 listening on http://${HOST}:${PORT} (vault=${ARENA_VAULT_ID})`);
+  console.log(`flint-orbit v2.2.1 listening on http://${HOST}:${PORT} (vault=${ARENA_VAULT_ID})`);
 });
