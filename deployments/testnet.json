@@ -1,0 +1,95 @@
+{
+  "network": "stellar:testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "protocolVersion": 30,
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "horizonUrl": "https://horizon-testnet.stellar.org",
+  "explorerBase": "https://stellar.expert/explorer/testnet",
+  "tokenContractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "wasmHash": "66dfe3550e5fc10d69d9796407b859fdc0fa6f3e386989521950d28ee98cfb0c",
+  "vaultContractId": "CDYDPXEAFKXVAAAEII262VTTDUIG7YHLEQ3NACOMEOR73NNHVRYPYIPX",
+  "pqDemoVaultContractId": "CAS7FBI3X23TG33OSMZS3X2T46KWTSXF75Z3CNT57M6KZOPALGODDXF4",
+  "ownerPublicKey": "GBCXWUDSNOI5NM753HNBAAFTSR6BKS5RIU3XMMY47BEXOTJLWEFRODCT",
+  "agentPublicKey": "GDE3RKLO3ZBVNSSMHJLLNAEO5XKJAEJHHPRBMEPIINMO4UTBDM6BZ2FF",
+  "payeePublicKey": "GDP7R6FHTXUMU5IV7V5WBV6ZJBFSUN333NPK4TNDZZPLSQIXUV5WFCPV",
+  "perTxCapStroops": "5000000",
+  "dailyCapStroops": "15000000",
+  "depositStroops": "50000000",
+  "leaseEndTs": 1799129008,
+  "transactions": {
+    "upload_wasm": {
+      "hash": "b2e11c170d6933de0fb272e3958950ecbd3088e63325e4ec1f430425bd31da20",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/b2e11c170d6933de0fb272e3958950ecbd3088e63325e4ec1f430425bd31da20",
+      "note": "Upload optimized Protocol 30 agent_vault.wasm (18,469 bytes)"
+    },
+    "deploy_main_vault": {
+      "hash": "8fa61cc17260210d0e626bacca11ea9d6278cb6af48c5eee55f7e2a44b69d001",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/8fa61cc17260210d0e626bacca11ea9d6278cb6af48c5eee55f7e2a44b69d001",
+      "note": "Deploy active AgentVault contract instance"
+    },
+    "main_init": {
+      "hash": "f31a71a8befa4299146ccede81ed8cfebb82f5ba722b17b80d04df0a83dac3fa",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/f31a71a8befa4299146ccede81ed8cfebb82f5ba722b17b80d04df0a83dac3fa",
+      "note": "Initialize active AgentVault (0.5 XLM/tx, 1.5 XLM/day, 7-day lease)"
+    },
+    "main_deposit": {
+      "hash": "5e756c143ad7d67eac88e6c14fd073f826280e7e9654b6fbfa56fc9edb3b2894",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/5e756c143ad7d67eac88e6c14fd073f826280e7e9654b6fbfa56fc9edb3b2894",
+      "note": "Deposit 5.0 XLM (50,000,000 stroops) into AgentVault"
+    },
+    "x402_create_escrow": {
+      "hash": "46e2b8410b9b94351a15b9d10072873b47eafb3de984a6e539fd7fffb27d54f2",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/46e2b8410b9b94351a15b9d10072873b47eafb3de984a6e539fd7fffb27d54f2",
+      "note": "Autonomous agent locks 0.1 XLM escrow after HTTP 402 challenge"
+    },
+    "x402_release_escrow": {
+      "hash": "ff02b42b7b751873dbe4ac3c8d38ad6f85b06716e3ec062b12a2e2afed0a2b1f",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/ff02b42b7b751873dbe4ac3c8d38ad6f85b06716e3ec062b12a2e2afed0a2b1f",
+      "note": "Autonomous agent releases 0.1 XLM escrow after verified HTTP 200 payload"
+    },
+    "deploy_pq_vault": {
+      "hash": "55c934efc997ec38b43e44460defb18e1530f567f96fc87c50accf84ba6e1331",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/55c934efc997ec38b43e44460defb18e1530f567f96fc87c50accf84ba6e1331",
+      "note": "Deploy second AgentVault instance for CAP-0087 PQ kill-switch proof"
+    },
+    "pq_init": {
+      "hash": "60cc03ad4475be8c31e98296a12100b074efab60321aefda93d943a50baf4c92",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/60cc03ad4475be8c31e98296a12100b074efab60321aefda93d943a50baf4c92",
+      "note": "Initialize second AgentVault dedicated to CAP-0087 PQ kill-switch proof"
+    },
+    "pq_deposit": {
+      "hash": "db2714e528f577ffa62f8597cec72e268a62522705a1d86180fecb84602c645a",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/db2714e528f577ffa62f8597cec72e268a62522705a1d86180fecb84602c645a",
+      "note": "Deposit 2.0 XLM into PQ proof vault"
+    },
+    "pq_set_guard": {
+      "hash": "d5b9c874c2f422008c9ac4ae69dd2d9ac95ee2110a2412877d16a1edca313c3e",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/d5b9c874c2f422008c9ac4ae69dd2d9ac95ee2110a2412877d16a1edca313c3e",
+      "note": "Register 1312-byte NIST FIPS 204 ML-DSA-44 public key on-chain"
+    },
+    "pq_revoke_live": {
+      "hash": "9187c8acb1004b1f589d345ee48cfc32694a1900fd05fdd58fdef132b0bdc84a",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/9187c8acb1004b1f589d345ee48cfc32694a1900fd05fdd58fdef132b0bdc84a",
+      "note": "Relayer triggers live CAP-0087 ML-DSA-44 kill-switch; sweeps 2.0 XLM back to owner"
+    }
+  },
+  "negativeChecks": {
+    "can_spend_over_per_tx_cap": {
+      "passed": true,
+      "detail": "can_spend(5000001) returned false"
+    },
+    "create_escrow_over_per_tx_cap": {
+      "passed": true,
+      "detail": "HostError: Error(Contract, #9)"
+    },
+    "unauthorized_outsider_release": {
+      "passed": true,
+      "detail": "HostError: Error(Contract, #6)"
+    },
+    "corrupted_ml_dsa_44_signature_rejected": {
+      "passed": true,
+      "detail": "HostError: Error(Crypto, InvalidInput)"
+    }
+  },
+  "deployedAt": "2026-12-29T06:04:13.873Z"
+}

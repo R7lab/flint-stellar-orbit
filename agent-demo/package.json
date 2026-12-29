@@ -1,0 +1,26 @@
+{
+  "name": "flint-stellar-orbit-demo",
+  "version": "1.0.0",
+  "description": "x402-compatible HTTP 402 resource server and autonomous Stellar Testnet agent client for Flint Orbit AgentVault",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "demo": "tsx src/demo.ts",
+    "server": "tsx src/server.ts",
+    "agent": "tsx src/agent.ts",
+    "build": "tsc --noEmit",
+    "deploy-testnet": "tsx src/deploy-and-verify.ts"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "^0.8.1",
+    "@stellar/stellar-sdk": "17.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

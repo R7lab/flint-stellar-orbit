@@ -1,0 +1,24 @@
+# Build outputs
+target/
+**/target/
+dist/
+agent-demo/dist/
+node_modules/
+agent-demo/node_modules/
+
+# Secrets & local keys (NEVER commit)
+.env
+.env.*
+!.env.example
+*.secret
+*.key
+*keypair*
+*keys.json
+.stellar/
+tmp-keys/
+test_snapshots/
+contracts/**/test_snapshots/
+
+# OS / Editor
+.DS_Store
+*.log
