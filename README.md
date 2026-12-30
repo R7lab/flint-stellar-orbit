@@ -6,6 +6,7 @@
 [![MCP Endpoint](https://img.shields.io/badge/MCP_2025--03--26-5_LIVE_TOOLS-38bdf8?style=for-the-badge)](https://r7ai.xyz/orbit/mcp)
 [![Adversarial Suite](https://img.shields.io/badge/ADVERSARIAL_SUITE-51%2F51_EXACT_MATCH_(0%25_BYPASS)-2dd4a7?style=for-the-badge)](deployments/benchmark.json)
 [![Protocol 30](https://img.shields.io/badge/STELLAR_PROTOCOL_30-CAP--0087_ML--DSA--44-a78bfa?style=for-the-badge)](https://stellar.expert/explorer/testnet/tx/9187c8acb1004b1f589d345ee48cfc32694a1900fd05fdd58fdef132b0bdc84a)
+[![PQC TLS stellar.org](https://pqc.r7ai.xyz/badge/stellar.org.svg)](https://pqc.r7ai.xyz/badge)
 
 ### **[Launch Live Red-Team Arena → `https://r7ai.xyz/orbit/`](https://r7ai.xyz/orbit/)**
 
