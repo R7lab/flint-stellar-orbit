@@ -7,6 +7,15 @@
 [![Adversarial Suite](https://img.shields.io/badge/ADVERSARIAL_SUITE-51%2F51_EXACT_MATCH_(0%25_BYPASS)-2dd4a7?style=for-the-badge)](deployments/benchmark.json)
 [![Protocol 30](https://img.shields.io/badge/STELLAR_PROTOCOL_30-CAP--0087_ML--DSA--44-a78bfa?style=for-the-badge)](https://stellar.expert/explorer/testnet/tx/9187c8acb1004b1f589d345ee48cfc32694a1900fd05fdd58fdef132b0bdc84a)
 [![PQC TLS stellar.org](https://pqc.r7ai.xyz/badge/stellar.org.svg)](https://pqc.r7ai.xyz/badge)
+[![15s Launch Teaser (9.0/10)](https://img.shields.io/badge/15s_LAUNCH_TEASER-9.0%2F10_MP4-f59e0b?style=for-the-badge)](https://github.com/R7lab/flint-stellar-orbit/releases/download/v2.2.2/flint-orbit-launch-15s.mp4)
+
+<p align="center">
+  <a href="https://github.com/R7lab/flint-stellar-orbit/releases/download/v2.2.2/flint-orbit-launch-15s.mp4">
+    <img src="https://github.com/R7lab/flint-stellar-orbit/releases/download/v2.2.2/flint-orbit-launch-15s.gif" alt="Flint Orbit v2.2.2 — 15s Launch Teaser (click to watch MP4)" width="900">
+  </a>
+  <br>
+  <sub><b><a href="https://github.com/R7lab/flint-stellar-orbit/releases/download/v2.2.2/flint-orbit-launch-15s.mp4">▶ Watch 15s Launch Teaser (9.0/10, MP4)</a></b> · <a href="https://r7ai.xyz/orbit/">Launch Live Red-Team Arena</a> · <a href="https://r7ai.xyz/orbit/og.png">Hero Cover</a></sub>
+</p>
 
 ### **[Launch Live Red-Team Arena → `https://r7ai.xyz/orbit/`](https://r7ai.xyz/orbit/)**
 
