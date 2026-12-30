@@ -1751,6 +1751,9 @@ const MIME = {
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".mp4": "video/mp4",
   ".ico": "image/x-icon",
 };
 
@@ -2038,8 +2041,8 @@ async function handleRequest(req, res) {
       }
       if (existsSync(abs) && statSync(abs).isFile()) {
         const ext = extname(abs);
-        const content = readFileSync(abs);
-        res.writeHead(200, {
+        const st = statSync(abs);
+        const baseHeaders = {
           "Content-Type": MIME[ext] || "application/octet-stream",
           "Cache-Control": ext === ".html" ? "public, max-age=30" : "public, max-age=300",
           "X-Content-Type-Options": "nosniff",
@@ -2047,9 +2050,46 @@ async function handleRequest(req, res) {
           ...(ext === ".html"
             ? {
                 "Content-Security-Policy":
-                  "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://r7ai.xyz; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+                  "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://r7ai.xyz; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
               }
             : {}),
+        };
+
+        if (ext === ".mp4") {
+          const rangeHeader = req.headers.range;
+          if (rangeHeader && /^bytes=\d*-\d*$/.test(rangeHeader)) {
+            const [startStr, endStr] = rangeHeader.replace(/^bytes=/, "").split("-");
+            const start = startStr ? Number.parseInt(startStr, 10) : 0;
+            const end = endStr ? Math.min(Number.parseInt(endStr, 10), st.size - 1) : st.size - 1;
+            if (!Number.isFinite(start) || !Number.isFinite(end) || start > end || start >= st.size) {
+              res.writeHead(416, { "Content-Range": `bytes */${st.size}` });
+              res.end();
+              return;
+            }
+            res.writeHead(206, {
+              ...baseHeaders,
+              "Accept-Ranges": "bytes",
+              "Content-Range": `bytes ${start}-${end}/${st.size}`,
+              "Content-Length": String(end - start + 1),
+            });
+            if (req.method === "HEAD") res.end();
+            else createReadStream(abs, { start, end }).pipe(res);
+            return;
+          }
+          res.writeHead(200, {
+            ...baseHeaders,
+            "Accept-Ranges": "bytes",
+            "Content-Length": String(st.size),
+          });
+          if (req.method === "HEAD") res.end();
+          else createReadStream(abs).pipe(res);
+          return;
+        }
+
+        const content = readFileSync(abs);
+        res.writeHead(200, {
+          ...baseHeaders,
+          "Content-Length": String(content.length),
         });
         if (req.method === "HEAD") res.end();
         else res.end(content);

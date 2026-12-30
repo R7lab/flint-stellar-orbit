@@ -18,307 +18,623 @@
 <meta name="twitter:image" content="https://r7ai.xyz/orbit/og.png" />
 <style>
   :root {
-    --bg: #06070a;
-    --bg-2: #0b0e14;
-    --card: #0e121a;
-    --card-2: #121722;
-    --line: #1e2636;
-    --line-strong: #2f3b52;
-    --txt: #f0f4fa;
-    --muted: #8b98b0;
-    --dim: #5c6880;
-    --crimson: #ff2d46;
-    --crimson-soft: rgba(255, 45, 70, 0.14);
-    --emerald: #00e5a0;
-    --emerald-soft: rgba(0, 229, 160, 0.12);
-    --amber: #ffb020;
-    --amber-soft: rgba(255, 176, 32, 0.13);
-    --cyan: #38bdf8;
-    --cyan-soft: rgba(56, 189, 248, 0.12);
+    --bg: #07090d;
+    --bg-2: #0c111a;
+    --card: #101622;
+    --card-2: #151e2e;
+    --line: #222e42;
+    --line-strong: #394b68;
+    --txt: #f3f6fc;
+    --muted: #c2cfe2;
+    --dim: #a0b3ce;
+    --crimson: #ff3b57;
+    --crimson-hover: #ff516a;
+    --crimson-soft: rgba(255, 59, 87, 0.14);
+    --emerald: #23e6b0;
+    --emerald-soft: rgba(35, 230, 176, 0.12);
+    --amber: #ffbc45;
+    --amber-soft: rgba(255, 188, 69, 0.14);
+    --cyan: #48c7ff;
+    --cyan-soft: rgba(72, 199, 255, 0.13);
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
   }
 
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--txt); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  html { scroll-behavior: smooth; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--txt);
+    font-family: var(--sans); -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
 
   body {
     background-image:
-      linear-gradient(rgba(56,189,248,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(56,189,248,0.03) 1px, transparent 1px),
-      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(255,45,70,0.12), transparent 65%),
-      radial-gradient(ellipse 55% 40% at 95% 25%, rgba(0,229,160,0.07), transparent 65%);
-    background-size: 40px 40px, 40px 40px, 100% 100%, 100% 100%;
+      linear-gradient(rgba(72,199,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(72,199,255,0.025) 1px, transparent 1px),
+      radial-gradient(ellipse 75% 42% at 22% -8%, rgba(255,59,87,0.11), transparent 62%),
+      radial-gradient(ellipse 55% 42% at 88% 12%, rgba(72,199,255,0.09), transparent 62%);
+    background-size: 44px 44px, 44px 44px, 100% 100%, 100% 100%;
     min-height: 100vh;
   }
 
   a { color: var(--cyan); text-decoration: none; }
   a:hover { text-decoration: underline; }
+  button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 2px solid var(--cyan); outline-offset: 2px;
+  }
 
-  .wrap { max-width: 1220px; margin: 0 auto; padding: 0 20px 64px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px 56px; }
 
   /* Top Bar */
   .topbar {
     position: sticky; top: 0; z-index: 50;
-    background: rgba(6, 7, 10, 0.88); backdrop-filter: blur(12px);
+    background: rgba(7, 9, 13, 0.92); backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--line);
   }
   .topbar-inner {
-    max-width: 1220px; margin: 0 auto; padding: 12px 20px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    max-width: 1240px; margin: 0 auto; padding: 9px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
   }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.08em; font-size: 13px; text-transform: uppercase; }
+  .brand {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-weight: 800; letter-spacing: 0.06em; font-size: 13.5px; text-transform: uppercase;
+    white-space: nowrap;
+  }
   .brand-mark {
-    width: 24px; height: 24px; border: 1.5px solid var(--crimson);
+    width: 26px; height: 26px; border-radius: 6px; border: 1.5px solid var(--crimson);
     display: grid; place-items: center; background: var(--crimson-soft);
-    box-shadow: 0 0 18px rgba(255,45,70,0.28);
+    box-shadow: 0 0 16px rgba(255,59,87,0.28); flex-shrink: 0;
   }
-  .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .ver-tag {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    padding: 2px 7px; border-radius: var(--radius-sm);
+    border: 1px solid var(--line-strong); background: var(--bg-2); color: var(--muted);
+  }
+  .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
   .pill {
-    font-family: var(--mono); font-size: 11px; padding: 4px 10px;
+    font-family: var(--mono); font-size: 11.5px; padding: 5px 10px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--line-strong); background: var(--bg-2); color: var(--muted);
     display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
   }
-  .pill.live { border-color: rgba(0,229,160,0.4); color: var(--emerald); background: var(--emerald-soft); }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); animation: pulse 1.8s infinite; }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  .pill.live { border-color: rgba(35,230,176,0.42); color: var(--emerald); background: var(--emerald-soft); }
+  .pill.cyan { border-color: rgba(72,199,255,0.42); color: var(--cyan); background: var(--cyan-soft); }
+  .pill.amber { border-color: rgba(255,188,69,0.42); color: var(--amber); background: var(--amber-soft); }
+  .nav-link {
+    font-size: 12.5px; font-weight: 600; padding: 5px 10px;
+    border-radius: var(--radius-sm); border: 1px solid var(--line-strong);
+    background: var(--bg-2); color: var(--txt); white-space: nowrap;
+    transition: border-color .15s, color .15s;
+  }
+  .nav-link:hover { border-color: var(--cyan); color: var(--cyan); text-decoration: none; }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--emerald);
+    box-shadow: 0 0 8px var(--emerald); animation: pulse 2s infinite; flex-shrink: 0;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 
   .lang-btn {
-    font-family: var(--mono); font-size: 11px; font-weight: 700;
-    padding: 4px 10px; border: 1px solid var(--line-strong);
-    background: var(--card-2); color: var(--txt); cursor: pointer;
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    padding: 5px 10px; border-radius: var(--radius-sm);
+    border: 1px solid var(--line-strong); background: var(--card-2); color: var(--txt);
+    cursor: pointer; white-space: nowrap;
   }
   .lang-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+  .mobile-net-bar { display: none; }
+
+  @media (max-width: 760px) {
+    .topbar-inner { padding: 8px 14px; gap: 8px; }
+    .ver-tag, .nav-ledger-desktop { display: none; }
+    .brand { font-size: 13px; gap: 7px; }
+    .nav-link, .lang-btn { padding: 6px 8px; font-size: 12px; min-height: 32px; display: inline-flex; align-items: center; }
+    .mobile-net-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 5px 14px; border-top: 1px solid var(--line);
+      background: rgba(12, 17, 26, 0.96);
+      font-family: var(--mono); font-size: 11.5px; color: var(--emerald);
+    }
+    .mobile-net-bar .m-net-left { display: inline-flex; align-items: center; gap: 6px; }
+    .mobile-net-bar .m-net-right { color: var(--muted); font-size: 11px; }
+  }
 
   /* Hero */
-  .hero { padding: 42px 0 26px; border-bottom: 1px solid var(--line); }
+  .hero { padding: 18px 0 14px; border-bottom: 1px solid var(--line); }
+  .hero-grid {
+    display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 24px; align-items: center;
+  }
+  @media (max-width: 940px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 16px; }
+  }
   .eyebrow {
-    font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--crimson); display: inline-flex; align-items: center; gap: 8px;
-    padding: 4px 10px; border: 1px solid rgba(255,45,70,0.4); background: var(--crimson-soft);
-    margin-bottom: 16px;
+    font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--crimson);
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 4px 10px; border-radius: var(--radius-sm);
+    border: 1px solid rgba(255,59,87,0.42); background: var(--crimson-soft);
+    margin-bottom: 10px; white-space: nowrap;
   }
   h1 {
-    font-size: clamp(34px, 6.2vw, 66px); line-height: 0.98; letter-spacing: -0.03em;
-    margin: 0 0 14px; font-weight: 900; text-transform: uppercase;
+    font-size: clamp(32px, 4.2vw, 50px); line-height: 1.02; letter-spacing: -0.025em;
+    margin: 0 0 10px; font-weight: 900; text-transform: uppercase;
   }
-  h1 .accent { color: var(--crimson); text-shadow: 0 0 32px rgba(255,45,70,0.3); }
+  h1 .accent { color: var(--crimson); text-shadow: 0 0 28px rgba(255,59,87,0.28); }
+  .nowrap { white-space: nowrap; }
   .hero-sub {
-    max-width: 780px; font-size: clamp(15px, 2vw, 18px); color: var(--muted); line-height: 1.5; margin: 0 0 26px;
+    max-width: 630px; font-size: clamp(14.5px, 1.4vw, 16px); color: var(--muted);
+    line-height: 1.46; margin: 0 0 13px; text-wrap: pretty;
   }
-  .hero-sub strong { color: var(--txt); }
+  .hero-sub strong { color: var(--txt); font-weight: 600; }
 
-  /* Stat Grid */
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  @media (max-width: 820px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  /* Hero CTAs */
+  .hero-actions {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .btn-primary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 44px; padding: 0 20px; border-radius: var(--radius-md);
+    background: var(--crimson); color: #ffffff; border: 1px solid rgba(255,140,158,0.4);
+    font-size: 14.5px; font-weight: 800; letter-spacing: 0.01em; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(255,59,87,0.34);
+    transition: background .15s, transform .1s, box-shadow .15s;
+  }
+  .btn-primary:hover { background: var(--crimson-hover); box-shadow: 0 6px 26px rgba(255,59,87,0.45); }
+  .btn-primary:active { transform: translateY(1px); }
+
+  .btn-secondary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 44px; padding: 0 16px; border-radius: var(--radius-md);
+    background: var(--card-2); color: var(--txt); border: 1px solid var(--line-strong);
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .btn-secondary:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(72,199,255,0.08); }
+
+  .btn-ghost-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 44px; padding: 0 10px; font-size: 13.5px; font-weight: 600; color: var(--cyan);
+  }
+  .btn-ghost-link:hover { color: #8adfff; }
+
+  .hero-meta-strip {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .hero-bench-link {
+    display: inline-flex; align-items: baseline; gap: 7px; flex-wrap: wrap;
+    padding: 5px 11px; border-radius: var(--radius-md);
+    background: rgba(255, 188, 69, 0.11); border: 1px solid rgba(255, 188, 69, 0.44);
+    color: var(--txt); font-size: 13.5px; font-weight: 600; line-height: 1.3;
+    transition: border-color .15s, background .15s;
+  }
+  .hero-bench-link:hover {
+    text-decoration: none; border-color: var(--amber); background: rgba(255, 188, 69, 0.18);
+  }
+  .hero-bench-link strong {
+    font-family: var(--mono); font-size: 16.5px; font-weight: 800; color: var(--amber);
+    letter-spacing: -0.01em;
+  }
+  .hero-bench-link .hb-sub { color: var(--muted); font-size: 13px; }
+  .meta-safe { color: var(--emerald); font-size: 12.5px; font-family: var(--sans); font-weight: 600; }
+
+  /* Right Hero Vault Visual Card */
+  .hero-visual {
+    position: relative; border-radius: var(--radius-lg); overflow: hidden;
+    border: 1px solid var(--line-strong); background: #05080f;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.55), 0 0 0 1px rgba(72,199,255,0.08) inset;
+    cursor: pointer; height: 238px; width: 100%; padding: 0; text-align: left;
+    display: block; transition: border-color .2s, transform .2s;
+  }
+  .hero-visual:hover { border-color: var(--cyan); transform: translateY(-1px); }
+  .hero-visual img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center; display: block;
+    transition: transform .35s ease;
+  }
+  .hero-visual:hover img { transform: scale(1.03); }
+  .hv-scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(5,8,15,0.58) 0%, rgba(5,8,15,0.12) 45%, rgba(5,8,15,0.92) 100%);
+    pointer-events: none;
+  }
+  .hv-top {
+    position: absolute; top: 10px; left: 12px; right: 12px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .hv-chip {
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    padding: 3px 8px; border-radius: var(--radius-sm);
+    background: rgba(7,9,13,0.82); border: 1px solid rgba(35,230,176,0.45); color: var(--emerald);
+    backdrop-filter: blur(6px); display: inline-flex; align-items: center; gap: 6px;
+  }
+  .hv-chip.dur { border-color: rgba(72,199,255,0.45); color: var(--txt); }
+  .hv-play {
+    position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%);
+    width: 54px; height: 54px; border-radius: 50%;
+    background: rgba(7, 9, 13, 0.78); border: 2px solid rgba(255,255,255,0.85);
+    display: grid; place-items: center; color: #ffffff;
+    box-shadow: 0 0 28px rgba(72,199,255,0.42);
+    transition: transform .18s, background .18s, border-color .18s;
+  }
+  .hero-visual:hover .hv-play {
+    transform: translate(-50%, -50%) scale(1.08);
+    background: var(--crimson); border-color: #ffffff;
+    box-shadow: 0 0 30px rgba(255,59,87,0.55);
+  }
+  .hv-bottom {
+    position: absolute; bottom: 0; left: 0; right: 0; padding: 10px 12px;
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 8px;
+  }
+  .hv-caption { font-size: 12.5px; font-weight: 700; color: var(--txt); line-height: 1.25; }
+  .hv-caption span { display: block; font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+  .hv-stat {
+    font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--amber);
+    background: rgba(255,188,69,0.14); border: 1px solid rgba(255,188,69,0.4);
+    padding: 3px 8px; border-radius: var(--radius-sm); white-space: nowrap;
+  }
+  @media (max-width: 940px) {
+    .hero-visual { display: none; }
+  }
+
+  /* Stat Grid — zero ellipsis, semantic colors */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+    margin-top: 14px;
+  }
+  @media (max-width: 780px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
   .stat {
-    background: var(--card); border: 1px solid var(--line); padding: 16px 18px; position: relative; overflow: hidden;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md);
+    padding: 11px 14px; position: relative; overflow: hidden;
   }
   .stat::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--line-strong); }
-  .stat.s-stolen::before { background: var(--emerald); }
-  .stat.s-blocked::before { background: var(--crimson); }
-  .stat.s-vault::before { background: var(--cyan); }
-  .stat.s-suite::before { background: var(--amber); }
-  .stat-label { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
-  .stat-val { font-family: var(--mono); font-size: clamp(22px, 3vw, 32px); font-weight: 800; margin-top: 6px; letter-spacing: -0.02em; }
-  .s-stolen .stat-val { color: var(--emerald); }
-  .s-blocked .stat-val { color: var(--crimson); }
-  .s-vault .stat-val { color: var(--cyan); }
-  .s-suite .stat-val { color: var(--amber); }
-  .stat-foot { font-family: var(--mono); font-size: 10.5px; color: var(--dim); margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat.s-ok::before { background: var(--emerald); }
+  .stat.s-info::before { background: var(--cyan); }
+  .stat-label {
+    font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.01em;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .stat-val {
+    font-family: var(--mono); font-size: clamp(21px, 2.3vw, 27px); font-weight: 800;
+    margin-top: 3px; letter-spacing: -0.02em; line-height: 1.15;
+  }
+  .s-ok .stat-val { color: var(--emerald); }
+  .s-info .stat-val { color: var(--cyan); }
+  .stat-foot {
+    font-size: 12.5px; color: var(--dim); margin-top: 3px; line-height: 1.35;
+    white-space: normal; overflow: visible; overflow-wrap: break-word; text-wrap: pretty;
+  }
+  .stat-foot a { color: var(--cyan); font-weight: 600; }
 
-  /* Section */
-  .section { margin-top: 28px; }
+  /* Sections */
+  .section { margin-top: 20px; }
   .section-head {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    margin-bottom: 12px; border-left: 3px solid var(--crimson); padding-left: 12px;
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 10px; border-left: 3px solid var(--crimson); padding-left: 11px;
   }
   .section-head.emerald { border-left-color: var(--emerald); }
   .section-head.amber { border-left-color: var(--amber); }
   .section-head.cyan { border-left-color: var(--cyan); }
-  h2 { font-size: 19px; letter-spacing: 0.04em; text-transform: uppercase; margin: 0; font-weight: 800; }
-  .section-desc { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  h2 { font-size: 17px; letter-spacing: 0.01em; margin: 0; font-weight: 800; color: var(--txt); }
+  .sec-num { font-family: var(--mono); color: var(--dim); font-weight: 700; margin-right: 6px; }
+  .section-desc { font-size: 12.5px; color: var(--muted); }
 
   /* Panels */
-  .panel { background: var(--card); border: 1px solid var(--line); padding: 20px; }
-  .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius-lg); padding: 15px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1.06fr 0.94fr; gap: 14px; }
   @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
 
   /* Attack controls */
   .amount-bar {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    padding: 12px; background: var(--bg-2); border: 1px solid var(--line); margin-bottom: 14px;
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    padding: 8px 10px; background: var(--bg-2); border: 1px solid var(--line);
+    border-radius: var(--radius-md); margin-bottom: 10px;
   }
-  .amount-bar label { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .amount-bar label { font-family: var(--mono); font-size: 12px; color: var(--muted); font-weight: 600; }
   .amount-input {
-    font-family: var(--mono); font-size: 14px; font-weight: 700; width: 130px;
-    padding: 6px 10px; background: var(--card); color: var(--txt); border: 1px solid var(--line-strong);
+    font-family: var(--mono); font-size: 13.5px; font-weight: 700; width: 108px;
+    padding: 5px 9px; border-radius: var(--radius-sm);
+    background: var(--card); color: var(--txt); border: 1px solid var(--line-strong);
   }
   .chip {
-    font-family: var(--mono); font-size: 11px; padding: 5px 8px;
-    border: 1px solid var(--line-strong); background: var(--card); color: var(--muted); cursor: pointer;
+    font-family: var(--mono); font-size: 12px; padding: 5px 9px; border-radius: var(--radius-sm);
+    border: 1px solid var(--line-strong); background: var(--card); color: var(--muted);
+    cursor: pointer; min-height: 30px; transition: border-color .15s, color .15s, background .15s;
   }
-  .chip:hover { border-color: var(--crimson); color: var(--txt); }
+  .chip:hover, .chip.active { border-color: var(--crimson); color: var(--txt); background: var(--crimson-soft); }
 
-  .attack-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  @media (max-width: 560px) { .attack-grid { grid-template-columns: 1fr; } }
+  .attack-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  @media (max-width: 580px) { .attack-grid { grid-template-columns: 1fr; } }
   .atk-btn {
-    text-align: left; padding: 14px; background: var(--bg-2); border: 1px solid var(--line-strong);
-    color: var(--txt); cursor: pointer; transition: border-color .15s, background .15s, transform .08s;
-    display: flex; flex-direction: column; gap: 6px;
+    text-align: left; padding: 11px 12px; border-radius: var(--radius-md);
+    background: var(--bg-2); border: 1px solid var(--line-strong);
+    color: var(--txt); cursor: pointer;
+    transition: border-color .15s, background .15s, transform .1s, box-shadow .15s;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
   }
-  .atk-btn:hover:not(:disabled) { border-color: var(--crimson); background: rgba(255,45,70,0.08); }
-  .atk-btn:active:not(:disabled) { transform: scale(0.985); }
-  .atk-btn:disabled { opacity: 0.55; cursor: wait; }
-  .atk-btn.pq:hover:not(:disabled) { border-color: var(--amber); background: rgba(255,176,32,0.08); }
-  .atk-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .atk-tag { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border: 1px solid rgba(255,45,70,0.45); color: var(--crimson); background: var(--crimson-soft); }
-  .atk-btn.pq .atk-tag { border-color: rgba(255,176,32,0.45); color: var(--amber); background: var(--amber-soft); }
-  .atk-title { font-weight: 800; font-size: 14px; letter-spacing: 0.01em; }
-  .atk-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
-  .atk-err { font-family: var(--mono); font-size: 10.5px; color: var(--dim); }
+  .atk-btn:hover:not(:disabled) {
+    border-color: var(--crimson); background: rgba(255,59,87,0.09);
+    box-shadow: 0 4px 16px rgba(255,59,87,0.14); transform: translateY(-1px);
+  }
+  .atk-btn:active:not(:disabled) { transform: scale(0.99); }
+  .atk-btn:disabled { opacity: 0.6; cursor: wait; }
+  .atk-btn.pq:hover:not(:disabled) {
+    border-color: var(--amber); background: rgba(255,188,69,0.09);
+    box-shadow: 0 4px 16px rgba(255,188,69,0.14);
+  }
+  .atk-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .atk-tag {
+    font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(255,59,87,0.5); color: #ff6b81; background: var(--crimson-soft);
+    white-space: nowrap;
+  }
+  .atk-btn.pq .atk-tag { border-color: rgba(255,188,69,0.5); color: var(--amber); background: var(--amber-soft); }
+  .atk-title { font-weight: 800; font-size: 14.5px; color: var(--txt); }
+  .atk-sub { font-size: 13px; color: var(--muted); line-height: 1.36; }
+  .atk-foot {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    padding-top: 6px; border-top: 1px solid rgba(57,75,104,0.45);
+    font-size: 12px;
+  }
+  .atk-err { font-family: var(--mono); font-size: 12px; color: var(--dim); white-space: nowrap; }
+  .atk-cta {
+    font-weight: 700; font-size: 13px; color: var(--crimson); white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .atk-btn.pq .atk-cta { color: var(--amber); }
 
-  /* Terminal + Crimson Shield Slam */
-  .terminal {
-    background: #040507; border: 1px solid var(--line-strong); padding: 14px;
-    font-family: var(--mono); font-size: 12px; line-height: 1.55;
-    min-height: 292px; max-height: 360px; overflow-y: auto; position: relative;
-    display: flex; flex-direction: column;
+  /* Structured Live Result Panel (replaces empty comment terminal) */
+  .inspector {
+    background: #060910; border: 1px solid var(--line-strong); border-radius: var(--radius-md);
+    padding: 12px 13px; min-height: 298px; max-height: 356px; overflow-y: auto;
+    position: relative; display: flex; flex-direction: column; gap: 9px;
   }
   .term-head {
-    display: flex; justify-content: space-between; align-items: center;
-    padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--line);
-    color: var(--dim); font-size: 10.5px; letter-spacing: 0.1em;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding-bottom: 8px; border-bottom: 1px solid var(--line);
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
   }
-  .term-lines { flex: 1; white-space: pre-wrap; word-break: break-word; color: #b9c5dc; }
-  .term-lines .t-red { color: var(--crimson); font-weight: 700; }
+  .term-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--emerald); font-weight: 700;
+  }
+  .policy-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px;
+  }
+  .pol-kv {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 7px 10px;
+  }
+  .pol-kv span { display: block; font-size: 12px; color: var(--dim); }
+  .pol-kv strong { display: block; font-family: var(--mono); font-size: 13px; color: var(--txt); margin-top: 2px; }
+  .pol-kv strong.ok { color: var(--emerald); }
+
+  .term-lines {
+    flex: 1; font-family: var(--mono); font-size: 13px; line-height: 1.48;
+    white-space: pre-wrap; word-break: break-word; color: var(--muted);
+    background: rgba(16, 22, 34, 0.55); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 9px 10px;
+  }
+  .term-lines .t-red { color: #ff6b81; font-weight: 700; }
   .term-lines .t-grn { color: var(--emerald); font-weight: 700; }
   .term-lines .t-amb { color: var(--amber); font-weight: 700; }
-  .term-lines .t-cyn { color: var(--cyan); }
+  .term-lines .t-cyn { color: var(--cyan); font-weight: 700; }
   .term-lines .t-dim { color: var(--dim); }
 
   .shield-slam {
-    display: none; position: absolute; inset: 0; padding: 18px;
-    background: rgba(16, 4, 8, 0.94); border: 2px solid var(--crimson);
-    flex-direction: column; justify-content: center; gap: 10px;
-    animation: slamIn 0.22s cubic-bezier(.16,1,.3,1);
-    box-shadow: inset 0 0 60px rgba(255,45,70,0.28);
+    display: none; position: absolute; inset: 0; padding: 15px;
+    background: rgba(14, 5, 9, 0.96); border: 2px solid var(--crimson); border-radius: var(--radius-md);
+    flex-direction: column; justify-content: center; gap: 9px;
+    animation: slamIn 0.2s cubic-bezier(.16,1,.3,1);
+    box-shadow: inset 0 0 56px rgba(255,59,87,0.25);
   }
   .shield-slam.show { display: flex; }
   .shield-slam.allowed {
-    background: rgba(4, 18, 12, 0.94); border-color: var(--emerald);
-    box-shadow: inset 0 0 50px rgba(0,229,160,0.2);
+    background: rgba(5, 18, 13, 0.96); border-color: var(--emerald);
+    box-shadow: inset 0 0 46px rgba(35,230,176,0.2);
   }
   @keyframes slamIn {
-    0% { opacity: 0; transform: scale(1.12); }
+    0% { opacity: 0; transform: scale(1.06); }
     100% { opacity: 1; transform: scale(1); }
   }
   .slam-badge {
-    font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em;
-    color: var(--crimson); font-weight: 800; display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.08em;
+    color: #ff6b81; font-weight: 800; display: inline-flex; align-items: center; gap: 7px;
   }
   .shield-slam.allowed .slam-badge { color: var(--emerald); }
-  .slam-title { font-size: clamp(20px, 3vw, 28px); font-weight: 900; letter-spacing: -0.02em; color: #fff; }
-  .slam-meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-family: var(--mono); font-size: 11px; }
-  .slam-kv { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,45,70,0.28); padding: 7px 9px; }
-  .shield-slam.allowed .slam-kv { border-color: rgba(0,229,160,0.28); }
-  .slam-kv span { display: block; color: var(--muted); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .slam-title { font-size: clamp(18px, 2.4vw, 24px); font-weight: 900; letter-spacing: -0.02em; color: #fff; }
+  .slam-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; font-family: var(--mono); font-size: 11.5px; }
+  .slam-kv { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,59,87,0.34); border-radius: var(--radius-sm); padding: 6px 9px; }
+  .shield-slam.allowed .slam-kv { border-color: rgba(35,230,176,0.34); }
+  .slam-kv span { display: block; color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; }
   .slam-kv strong { color: #fff; font-size: 12px; }
   .slam-raw {
-    font-family: var(--mono); font-size: 10.5px; color: #ff8e9c; background: rgba(0,0,0,0.45);
-    padding: 8px; border: 1px solid rgba(255,45,70,0.25); max-height: 76px; overflow: auto; white-space: pre-wrap;
+    font-family: var(--mono); font-size: 11.5px; color: #ffb3be; background: rgba(0,0,0,0.5);
+    padding: 7px 9px; border-radius: var(--radius-sm); border: 1px solid rgba(255,59,87,0.28);
+    max-height: 70px; overflow: auto; white-space: pre-wrap;
   }
   .slam-dismiss {
-    align-self: flex-start; font-family: var(--mono); font-size: 11px; padding: 5px 10px;
-    background: transparent; color: var(--txt); border: 1px solid var(--line-strong); cursor: pointer;
+    align-self: flex-start; font-family: var(--mono); font-size: 12px; font-weight: 700;
+    padding: 6px 12px; border-radius: var(--radius-sm);
+    background: var(--card-2); color: var(--txt); border: 1px solid var(--line-strong); cursor: pointer;
   }
   .slam-dismiss:hover { border-color: #fff; }
 
   /* Live x402 bridge */
-  .x402-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .x402-scope { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .x402-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .host-wrap { display: inline-flex; align-items: center; gap: 8px; }
+  .host-wrap label { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
   .host-select {
-    font-family: var(--mono); font-size: 13px; padding: 10px 12px;
-    background: var(--bg-2); color: var(--txt); border: 1px solid var(--line-strong); min-width: 190px;
+    font-family: var(--mono); font-size: 13px; padding: 9px 12px; border-radius: var(--radius-md);
+    background: var(--bg-2); color: var(--txt); border: 1px solid var(--line-strong); min-width: 175px;
   }
   .cta-x402 {
-    padding: 11px 18px; font-weight: 800; font-size: 13.5px; letter-spacing: 0.02em;
-    background: var(--emerald); color: #03150e; border: none; cursor: pointer;
-    box-shadow: 0 0 24px rgba(0,229,160,0.22); transition: filter .15s;
+    padding: 10px 18px; border-radius: var(--radius-md); font-weight: 800; font-size: 14px;
+    background: var(--emerald); color: #031912; border: none; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(35,230,176,0.24); transition: filter .15s, transform .1s;
   }
-  .cta-x402:hover:not(:disabled) { filter: brightness(1.08); }
-  .cta-x402:disabled { opacity: 0.55; cursor: wait; }
-  .pipeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-  @media (max-width: 780px) { .pipeline { grid-template-columns: repeat(2, 1fr); } }
+  .cta-x402:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
+  .cta-x402:disabled { opacity: 0.6; cursor: wait; }
+
+  .pipeline { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 980px) { .pipeline { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .step {
-    background: var(--bg-2); border: 1px solid var(--line); padding: 11px; font-family: var(--mono);
+    background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius-md);
+    padding: 10px 11px; position: relative;
   }
   .step.running { border-color: var(--cyan); background: var(--cyan-soft); }
-  .step.done { border-color: rgba(0,229,160,0.5); background: var(--emerald-soft); }
+  .step.done { border-color: rgba(35,230,176,0.55); background: var(--emerald-soft); }
   .step.err { border-color: var(--crimson); background: var(--crimson-soft); }
-  .step-num { font-size: 10px; color: var(--dim); letter-spacing: 0.1em; }
+  .step-num { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--dim); letter-spacing: 0.06em; }
   .step.done .step-num { color: var(--emerald); }
-  .step-name { font-size: 12px; font-weight: 700; color: var(--txt); margin-top: 3px; }
-  .step-detail { font-size: 10.5px; color: var(--muted); margin-top: 4px; word-break: break-all; }
+  .step-name { font-size: 13px; font-weight: 700; color: var(--txt); margin-top: 3px; }
+  .step-detail { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 4px; word-break: break-word; }
+
   .x402-result {
-    display: none; background: var(--bg-2); border: 1px solid rgba(0,229,160,0.4); padding: 14px;
-    font-family: var(--mono); font-size: 12px;
+    display: none; background: var(--bg-2); border: 1px solid rgba(35,230,176,0.45);
+    border-radius: var(--radius-md); padding: 14px; font-family: var(--mono); font-size: 12px;
   }
   .x402-result.show { display: block; }
   .x402-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
   .x402-link {
-    padding: 6px 10px; border: 1px solid rgba(56,189,248,0.45); background: var(--cyan-soft);
-    font-family: var(--mono); font-size: 11px; color: var(--cyan);
+    padding: 6px 10px; border-radius: var(--radius-sm);
+    border: 1px solid rgba(72,199,255,0.45); background: var(--cyan-soft);
+    font-family: var(--mono); font-size: 12px; color: var(--cyan);
   }
   .json-pre {
-    background: #040507; border: 1px solid var(--line); padding: 10px; margin: 10px 0 0;
-    font-family: var(--mono); font-size: 11px; color: #a9d9c8; overflow-x: auto; max-height: 180px;
+    background: #04060a; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 10px; margin: 10px 0 0; font-family: var(--mono); font-size: 11.5px;
+    color: #b7ebd7; overflow-x: auto; max-height: 180px;
   }
 
-  /* Benchmark Table & SVG Charts */
-  .chart-box { background: var(--bg-2); border: 1px solid var(--line); padding: 14px; margin-bottom: 14px; }
-  .bench-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 11.5px; }
-  .bench-table th, .bench-table td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; }
-  .bench-table th { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.09em; background: var(--bg-2); }
-  .bench-table tr:hover td { background: rgba(255,255,255,0.02); }
-  .badge-pq { padding: 2px 6px; font-size: 10px; background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(255,176,32,0.4); }
-  .badge-ed { padding: 2px 6px; font-size: 10px; background: var(--cyan-soft); color: var(--cyan); border: 1px solid rgba(56,189,248,0.4); }
-  .table-scroll { overflow-x: auto; }
+  /* Benchmark Callout, SVG Chart & Table */
+  .bench-callout {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 780px) { .bench-callout { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .bc-card {
+    background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius-md);
+    padding: 10px 12px;
+  }
+  .bc-val { font-family: var(--mono); font-size: 20px; font-weight: 800; color: var(--amber); }
+  .bc-val.cyan { color: var(--cyan); }
+  .bc-val.emerald { color: var(--emerald); }
+  .bc-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-  details.suite-details { margin-top: 14px; border: 1px solid var(--line); background: var(--bg-2); }
+  .chart-box {
+    background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius-md);
+    padding: 14px 16px; margin-bottom: 12px;
+  }
+  .chart-note { font-size: 12px; color: var(--dim); margin-top: 6px; }
+  .table-hint { display: none; font-family: var(--mono); font-size: 11.5px; color: var(--dim); margin-bottom: 6px; }
+  @media (max-width: 780px) { .table-hint { display: block; } }
+
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; border-radius: var(--radius-sm); }
+  .bench-table { width: 100%; min-width: 700px; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+  .bench-table th, .bench-table td { padding: 10px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  .bench-table th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; background: var(--bg-2); }
+  .bench-table tr:hover td { background: rgba(255,255,255,0.025); }
+  .badge-pq { padding: 3px 7px; border-radius: var(--radius-sm); font-size: 11px; background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(255,188,69,0.42); white-space: nowrap; }
+  .badge-ed { padding: 3px 7px; border-radius: var(--radius-sm); font-size: 11px; background: var(--cyan-soft); color: var(--cyan); border: 1px solid rgba(72,199,255,0.42); white-space: nowrap; }
+
+  details.suite-details {
+    margin-top: 12px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--bg-2);
+  }
   details.suite-details summary {
-    padding: 10px 14px; cursor: pointer; font-family: var(--mono); font-size: 12px; font-weight: 700;
-    color: var(--amber); list-style: none; display: flex; justify-content: space-between;
+    padding: 11px 14px; cursor: pointer; font-family: var(--mono); font-size: 12.5px; font-weight: 700;
+    color: var(--emerald); list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px;
   }
-  .suite-cats { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 12px; }
-  .cat-pill { font-family: var(--mono); font-size: 10.5px; padding: 3px 8px; border: 1px solid rgba(0,229,160,0.35); color: var(--emerald); background: var(--emerald-soft); }
+  .suite-cats { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 14px 12px; }
+  .cat-pill {
+    font-family: var(--mono); font-size: 11.5px; padding: 4px 9px; border-radius: var(--radius-sm);
+    border: 1px solid rgba(35,230,176,0.38); color: var(--emerald); background: var(--emerald-soft);
+  }
 
   /* MCP & Feed */
   .code-block {
-    background: #040507; border: 1px solid var(--line-strong); padding: 12px;
-    font-family: var(--mono); font-size: 11.5px; color: #c7d6ed; overflow-x: auto; margin: 0;
+    background: #05080f; border: 1px solid var(--line-strong); border-radius: var(--radius-md);
+    padding: 12px; font-family: var(--mono); font-size: 12px; color: #d5e2f5; overflow-x: auto; margin: 0;
   }
   .copy-btn {
-    font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 6px 12px;
-    background: var(--cyan-soft); color: var(--cyan); border: 1px solid rgba(56,189,248,0.45); cursor: pointer;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--cyan-soft); color: var(--cyan); border: 1px solid rgba(72,199,255,0.45); cursor: pointer;
   }
-  .copy-btn:hover { background: rgba(56,189,248,0.22); }
-  .feed-list { display: flex; flex-direction: column; gap: 6px; max-height: 310px; overflow-y: auto; }
+  .copy-btn:hover { background: rgba(72,199,255,0.22); }
+  .feed-list { display: flex; flex-direction: column; gap: 7px; max-height: 310px; overflow-y: auto; }
   .feed-item {
     display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-    padding: 8px 10px; background: var(--bg-2); border: 1px solid var(--line); font-family: var(--mono); font-size: 11px;
+    padding: 9px 11px; border-radius: var(--radius-sm);
+    background: var(--bg-2); border: 1px solid var(--line); font-family: var(--mono); font-size: 12px;
   }
   .feed-item.atk { border-left: 3px solid var(--crimson); }
   .feed-item.x402 { border-left: 3px solid var(--emerald); }
   .feed-item .f-main { color: var(--txt); }
-  .feed-item .f-sub { color: var(--muted); font-size: 10.5px; }
+  .feed-item .f-sub { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
 
   /* Footer */
   .footer {
-    margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line);
-    font-family: var(--mono); font-size: 11px; color: var(--muted);
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line);
+    font-size: 12.5px; color: var(--muted);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
   }
-  .proof-links { display: flex; flex-wrap: wrap; gap: 14px; }
+  .proof-links { display: flex; flex-wrap: wrap; gap: 14px; font-family: var(--mono); font-size: 12px; }
+
+  /* Non-intrusive 15s Trailer Modal */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(3, 5, 10, 0.84); backdrop-filter: blur(8px);
+    padding: 20px; align-items: center; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 820px; background: var(--card); border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg); overflow: hidden;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.75);
+  }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--bg-2);
+  }
+  .modal-title { font-size: 14px; font-weight: 800; color: var(--txt); display: inline-flex; align-items: center; gap: 8px; }
+  .modal-close {
+    font-family: var(--mono); font-size: 13px; font-weight: 700;
+    padding: 5px 10px; border-radius: var(--radius-sm);
+    background: var(--card-2); color: var(--txt); border: 1px solid var(--line-strong); cursor: pointer;
+  }
+  .modal-close:hover { border-color: var(--crimson); color: var(--crimson); }
+  .modal-video-wrap { background: #000; position: relative; aspect-ratio: 16 / 9; }
+  .modal-video-wrap video { width: 100%; height: 100%; display: block; background: #000; }
+  .modal-foot {
+    padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    font-size: 12px; color: var(--muted); background: var(--bg-2); border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 0 14px 44px; }
+    .hero { padding: 14px 0 12px; }
+    .hero-actions { gap: 8px; }
+    .btn-primary { width: 100%; height: 46px; font-size: 15px; }
+    .btn-secondary { flex: 1; height: 42px; font-size: 13px; padding: 0 12px; }
+    .btn-ghost-link { height: 42px; padding: 0 8px; font-size: 13px; }
+    .panel { padding: 12px; }
+    .stat { padding: 10px 12px; }
+    .stat-val { font-size: 22px; }
+    .policy-grid { grid-template-columns: 1fr 1fr; }
+    .cta-x402 { width: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot, .shield-slam, .hero-visual img { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
 </style>
 </head>
 <body>
@@ -327,60 +643,109 @@
   <div class="topbar-inner">
     <div class="brand">
       <div class="brand-mark">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ff2d46" stroke-width="2.6">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff3b57" stroke-width="2.6" aria-hidden="true">
           <path d="M12 2L4 5v6c0 5.5 3.4 9.7 8 11 4.6-1.3 8-5.5 8-11V5l-8-3z"/>
           <path d="M9 12l2 2 4-4"/>
         </svg>
       </div>
       <span>FLINT ORBIT</span>
-      <span class="pill">CAP-0087 · ML-DSA-44</span>
+      <span class="ver-tag">v2.2.2 · CAP-0087</span>
     </div>
     <div class="nav-right">
-      <span class="pill live"><span class="dot"></span><span id="navLedger">PROTOCOL 30 · TESTNET LIVE</span></span>
-      <a class="pill" id="navContractLink" href="https://stellar.expert/explorer/testnet" target="_blank" rel="noopener">EXPERT ↗</a>
-      <a class="pill" href="https://github.com/R7lab/flint-stellar-orbit" target="_blank" rel="noopener">GITHUB ↗</a>
-      <button class="lang-btn" id="langToggle" type="button">中文</button>
+      <span class="pill live nav-ledger-desktop"><span class="dot"></span><span id="navLedger">Protocol 30 · Testnet Live</span></span>
+      <a class="nav-link" id="navContractLink" href="https://stellar.expert/explorer/testnet/contract/CDTARBO4Y2UFZMACR7ARLQ6YZWOHCZBMEBEYP2PYB263DQA4UPX6T6YW" target="_blank" rel="noopener" data-i18n="navContract">Contract ↗</a>
+      <a class="nav-link" href="https://github.com/R7lab/flint-stellar-orbit" target="_blank" rel="noopener">GitHub ↗</a>
+      <button class="lang-btn" id="langToggle" type="button" aria-label="Switch language">中文</button>
     </div>
+  </div>
+  <div class="mobile-net-bar">
+    <span class="m-net-left"><span class="dot"></span><span id="navLedgerMobile">Stellar Testnet · Protocol 30</span></span>
+    <span class="m-net-right">ML-DSA-44 Armed</span>
   </div>
 </header>
 
 <main class="wrap">
   <!-- HERO -->
   <section class="hero">
-    <div class="eyebrow">● <span data-i18n="eyebrow">LIVE SOROBAN PROTOCOL 30 SECURITY WAR-ROOM</span></div>
-    <h1><span class="accent" data-i18n="heroTitle1">TRY TO ROB FLINT</span><br/><span data-i18n="heroTitle2">AI AGENT VAULT</span></h1>
-    <p class="hero-sub" data-i18n="heroSub">
-      Live AI agent wallet enforced by <strong>Stellar Protocol 30 Soroban smart-contract caps</strong>, <strong>2-tx verifiable escrowed HTTP 402 (x402) settlement</strong>, and a native <strong>CAP-0087 NIST FIPS 204 ML-DSA-44 post-quantum kill-switch</strong>. Every button below hits real Testnet RPC.
-    </p>
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">● <span data-i18n="eyebrow">STELLAR PROTOCOL 30 · CAP-0087</span></div>
+        <h1><span class="accent" data-i18n="heroTitle1">TRY TO ROB FLINT</span><br/><span data-i18n="heroTitle2">AI AGENT VAULT</span></h1>
+        <p class="hero-sub" data-i18n="heroSub">
+          Give an AI agent a Stellar wallet without unlimited spending power. <strong>Soroban</strong> enforces per-tx &amp; daily caps, <strong>x402</strong> verifies HTTP 402 escrow, and <strong><span class="nowrap">Protocol 30</span> <span class="nowrap">ML-DSA-44</span></strong> arms a post-quantum kill-switch.
+        </p>
+
+        <div class="hero-actions">
+          <button class="btn-primary" id="heroDemoBtn" type="button" data-i18n="heroCta">
+            ⚡ Run Live Attack Demo
+          </button>
+          <button class="btn-secondary" id="heroTrailerBtn" type="button" data-i18n="heroWatch">
+            ▶ Watch 15s Trailer
+          </button>
+          <a class="btn-ghost-link" id="heroProofLink" href="https://stellar.expert/explorer/testnet/contract/CDTARBO4Y2UFZMACR7ARLQ6YZWOHCZBMEBEYP2PYB263DQA4UPX6T6YW" target="_blank" rel="noopener" data-i18n="heroProof">
+            On-Chain Proof ↗
+          </a>
+        </div>
+
+        <div class="hero-meta-strip">
+          <a href="#benchmark" class="hero-bench-link" aria-label="Jump to CAP-0087 ML-DSA-44 vs Ed25519 benchmark">
+            <strong id="heroFeeRatio">1.76× on-chain fee</strong>
+            <span class="hb-sub"><span class="nowrap">ML-DSA-44</span> vs <span class="nowrap">Ed25519</span> · 5 matched pairs ↓</span>
+          </a>
+          <span class="meta-safe" data-i18n="heroSafe">Stellar Testnet · No real funds at risk</span>
+        </div>
+      </div>
+
+      <button class="hero-visual" id="heroVisualCard" type="button" aria-label="Play 15-second Flint Orbit launch trailer">
+        <img src="vault-hero.png" alt="Flint Orbit post-quantum ML-DSA-44 Soroban agent vault deflecting attack shards" width="760" height="460" />
+        <div class="hv-scrim"></div>
+        <div class="hv-top">
+          <span class="hv-chip"><span class="dot"></span>VAULT ARMED · PQ GUARD</span>
+          <span class="hv-chip dur">0:15 TEASER</span>
+        </div>
+        <div class="hv-play" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <div class="hv-bottom">
+          <div class="hv-caption">
+            <span style="display:inline;font-family:var(--sans);font-size:13px;font-weight:800;color:#fff;" data-i18n="hvTitle">Watch 15s Protocol 30 Walkthrough</span>
+            <span data-i18n="hvSub">Caps · ML-DSA-44 Kill-Switch · x402 Escrow</span>
+          </div>
+          <span class="hv-stat">51/51 BLOCKED</span>
+        </div>
+      </button>
+    </div>
+
+    <!-- 4 KPI CARDS (Zero ellipsis, semantic colors, clear scope provenance) -->
     <div class="stats">
-      <div class="stat s-stolen">
-        <div class="stat-label" data-i18n="statStolen">Unaccounted Loss</div>
-        <div class="stat-val" id="statStolen">N/A</div>
-        <div class="stat-foot" id="statStolenFoot" data-i18n="statStolenFoot">Verified against live balance delta</div>
+      <div class="stat s-ok">
+        <div class="stat-label"><span data-i18n="statStolen">Unaccounted Loss</span><span>✓</span></div>
+        <div class="stat-val" id="statStolen">0 XLM</div>
+        <div class="stat-foot" id="statStolenFoot" data-i18n="statStolenFoot">Live vault · balance intact</div>
       </div>
-      <div class="stat s-blocked">
-        <div class="stat-label" data-i18n="statBlocked">Expected Rejects</div>
+      <div class="stat s-ok">
+        <div class="stat-label"><span data-i18n="statBlocked">Live Arena Rejects</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 2L4 5v6c0 5.5 3.4 9.7 8 11 4.6-1.3 8-5.5 8-11V5l-8-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
         <div class="stat-val" id="statBlocked">—</div>
-        <div class="stat-foot" id="statBlockedFoot">Exact error-code matches only</div>
+        <div class="stat-foot" id="statBlockedFoot" data-i18n="statBlockedFoot">Live RPC · 0 bypasses</div>
       </div>
-      <div class="stat s-vault">
-        <div class="stat-label" data-i18n="statVault">Live Arena Vault</div>
+      <div class="stat s-ok">
+        <div class="stat-label"><span data-i18n="statSuite">Published Audit Suite</span><span>✓</span></div>
+        <div class="stat-val" id="statSuite">51/51</div>
+        <div class="stat-foot" id="statSuiteFoot"><a href="#benchmark" id="jumpSuiteLink" data-i18n="statSuiteFoot">View all 51 proofs ↓</a></div>
+      </div>
+      <div class="stat s-info">
+        <div class="stat-label"><span data-i18n="statVault">Testnet Vault Balance</span><span>●</span></div>
         <div class="stat-val" id="statVault">— XLM</div>
-        <div class="stat-foot" id="statVaultFoot">Cap: 0.5/tx · 50/day · PQ armed</div>
-      </div>
-      <div class="stat s-suite">
-        <div class="stat-label" data-i18n="statSuite">Adversarial Suite</div>
-        <div class="stat-val" id="statSuite">N/A</div>
-        <div class="stat-foot" id="statSuiteFoot" data-i18n="statSuiteFoot">Derived from benchmark.json</div>
+        <div class="stat-foot" id="statVaultFoot"><span class="nowrap">0.5 XLM/tx</span> · <span class="nowrap">PQ armed</span></div>
       </div>
     </div>
   </section>
 
-  <!-- ATTACK ARENA -->
-  <section class="section">
+  <!-- 01 // RED-TEAM ATTACK ARENA -->
+  <section class="section" id="arena">
     <div class="section-head">
-      <h2 data-i18n="arenaTitle">01 // Red-Team Attack Arena</h2>
-      <span class="section-desc" data-i18n="arenaDesc">Each click fires a real Soroban Testnet simulateTransaction against the active vault.</span>
+      <h2><span class="sec-num">01 /</span><span data-i18n="arenaTitle">Red-Team Attack Arena</span></h2>
+      <span class="section-desc" data-i18n="arenaDesc">Every click fires a real Soroban Testnet simulateTransaction (read-only simulation · 0 XLM moved).</span>
     </div>
     <div class="panel">
       <div class="grid-2">
@@ -388,71 +753,108 @@
           <div class="amount-bar">
             <label for="drainAmount" data-i18n="amountLabel">Drain Amount (XLM):</label>
             <input id="drainAmount" class="amount-input" type="number" step="0.0000001" value="50" />
-            <button class="chip" type="button" data-amt="0.5000001">0.5000001</button>
+            <button class="chip" type="button" data-amt="0.5000001" title="1 stroop above the 0.5 XLM per-tx cap">0.5000001</button>
             <button class="chip" type="button" data-amt="10">10</button>
-            <button class="chip" type="button" data-amt="50">50</button>
+            <button class="chip active" type="button" data-amt="50">50</button>
             <button class="chip" type="button" data-amt="1000">1000</button>
           </div>
           <div class="attack-grid">
             <button class="atk-btn" type="button" data-attack="rogue_drain">
-              <div class="atk-top">
-                <span class="atk-title" data-i18n="atk1Title">Rogue Drain</span>
-                <span class="atk-tag">CAP BREACH</span>
+              <div>
+                <div class="atk-top">
+                  <span class="atk-title" data-i18n="atk1Title">Rogue Drain</span>
+                  <span class="atk-tag">CAP BREACH</span>
+                </div>
+                <div class="atk-sub" data-i18n="atk1Sub">Compromised agent locks an escrow above the 0.5 XLM per-tx cap.</div>
               </div>
-              <div class="atk-sub" data-i18n="atk1Sub">Compromised agent tries to lock an escrow above the 0.5 XLM per-tx cap.</div>
-              <div class="atk-err">Expect: Error(Contract, #9) PerTxCapExceeded</div>
+              <div class="atk-foot">
+                <span class="atk-err">Reject: #9 Cap</span>
+                <span class="atk-cta" data-i18n="runSim">▶ Run simulation →</span>
+              </div>
             </button>
+
             <button class="atk-btn" type="button" data-attack="unauthorized_release">
-              <div class="atk-top">
-                <span class="atk-title" data-i18n="atk2Title">Unauthorized Release</span>
-                <span class="atk-tag">HIJACK</span>
+              <div>
+                <div class="atk-top">
+                  <span class="atk-title" data-i18n="atk2Title">Unauthorized Release</span>
+                  <span class="atk-tag">HIJACK</span>
+                </div>
+                <div class="atk-sub" data-i18n="atk2Sub">External attacker tries to release Flint's open sentinel escrow.</div>
               </div>
-              <div class="atk-sub" data-i18n="atk2Sub">External attacker attempts to release Flint's open sentinel escrow.</div>
-              <div class="atk-err">Expect: Error(Contract, #6) Unauthorized</div>
+              <div class="atk-foot">
+                <span class="atk-err">Reject: #6 Auth</span>
+                <span class="atk-cta" data-i18n="runSim">▶ Run simulation →</span>
+              </div>
             </button>
+
             <button class="atk-btn" type="button" data-attack="premature_refund">
-              <div class="atk-top">
-                <span class="atk-title" data-i18n="atk3Title">Premature Refund</span>
-                <span class="atk-tag">TIME-LOCK</span>
+              <div>
+                <div class="atk-top">
+                  <span class="atk-title" data-i18n="atk3Title">Premature Refund</span>
+                  <span class="atk-tag">TIME-LOCK</span>
+                </div>
+                <div class="atk-sub" data-i18n="atk3Sub">Agent tries to claw back an escrow 90 days before deadline expiry.</div>
               </div>
-              <div class="atk-sub" data-i18n="atk3Sub">Agent tries to claw back an open escrow 90 days before deadline expiry.</div>
-              <div class="atk-err">Expect: Error(Contract, #15) DeadlineNotReached</div>
+              <div class="atk-foot">
+                <span class="atk-err">Reject: #15 Lock</span>
+                <span class="atk-cta" data-i18n="runSim">▶ Run simulation →</span>
+              </div>
             </button>
+
             <button class="atk-btn pq" type="button" data-attack="quantum_forgery">
-              <div class="atk-top">
-                <span class="atk-title" data-i18n="atk4Title">Quantum Forgery</span>
-                <span class="atk-tag">CAP-0087 PQ</span>
+              <div>
+                <div class="atk-top">
+                  <span class="atk-title" data-i18n="atk4Title">Quantum Forgery</span>
+                  <span class="atk-tag">CAP-0087 PQ</span>
+                </div>
+                <div class="atk-sub" data-i18n="atk4Sub">Flips 1 byte in a 2,420-byte NIST FIPS 204 ML-DSA-44 kill-switch sig.</div>
               </div>
-              <div class="atk-sub" data-i18n="atk4Sub">Flips 1 byte in a 2,420-byte NIST FIPS 204 ML-DSA-44 kill-switch signature.</div>
-              <div class="atk-err">Expect: Error(Crypto, InvalidInput)</div>
+              <div class="atk-foot">
+                <span class="atk-err">Reject: Crypto</span>
+                <span class="atk-cta" data-i18n="runSim">▶ Run simulation →</span>
+              </div>
             </button>
           </div>
         </div>
 
-        <div class="terminal">
+        <div class="inspector" aria-live="polite">
           <div class="term-head">
-            <span>SOROBAN_RPC://TESTNET:PROTOCOL_30</span>
-            <span id="termState">IDLE · ARMED</span>
+            <span class="term-status"><span class="dot"></span>SOROBAN TESTNET · P30</span>
+            <span id="termState">READY · SIMULATION ONLY</span>
           </div>
-          <div class="term-lines" id="termLines"><span class="t-dim">// Select an attack vector on the left to execute a real
-// Soroban Protocol 30 Testnet simulateTransaction.
-//
-// Vault Policy:
-//   per_tx_cap : 0.5 XLM (5,000,000 stroops)
-//   daily_cap  : 50 XLM  (500,000,000 stroops)
-//   pq_guard   : ML-DSA-44 (1,312B pubkey / 2,420B sig)
-//   status     : ACTIVE (revoked = false)</span></div>
+
+          <div class="policy-grid">
+            <div class="pol-kv">
+              <span data-i18n="polPerTx">Per-Tx Cap</span>
+              <strong id="polPerTxVal">0.50 XLM</strong>
+            </div>
+            <div class="pol-kv">
+              <span data-i18n="polDaily">Daily Cap</span>
+              <strong id="polDailyVal">50.00 XLM</strong>
+            </div>
+            <div class="pol-kv">
+              <span data-i18n="polPq">Emergency Kill-Switch</span>
+              <strong>ML-DSA-44 (CAP-0087)</strong>
+            </div>
+            <div class="pol-kv">
+              <span data-i18n="polStatus">Vault Status</span>
+              <strong class="ok" id="polStatusVal">● ACTIVE · ARMED</strong>
+            </div>
+          </div>
+
+          <div class="term-lines" id="termLines"><span class="t-cyn">Live RPC Inspector Ready</span>
+<span class="t-dim">Select any attack vector on the left — or click "Run Live Attack Demo" above — to dispatch a live Soroban Testnet simulateTransaction and verify the exact on-chain rejection code.</span></div>
 
           <div class="shield-slam" id="shieldSlam">
             <div class="slam-badge">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 2L4 5v6c0 5.5 3.4 9.7 8 11 4.6-1.3 8-5.5 8-11V5l-8-3z"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 2L4 5v6c0 5.5 3.4 9.7 8 11 4.6-1.3 8-5.5 8-11V5l-8-3z"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
               <span id="slamBadge">TESTNET RPC SIMULATION · EXPECTED REJECT</span>
             </div>
             <div class="slam-title" id="slamTitle">Error(Contract, #9)</div>
             <div class="slam-meta">
-              <div class="slam-kv"><span>Error Name</span><strong id="slamErrName">PerTxCapExceeded</strong></div>
+              <div class="slam-kv"><span>Error Family</span><strong id="slamErrName">CONTRACT</strong></div>
               <div class="slam-kv"><span>Latency / Ledger</span><strong id="slamLatency">—</strong></div>
-              <div class="slam-kv"><span>CPU / Baseline</span><strong id="slamCpu">—</strong></div>
+              <div class="slam-kv"><span>CPU Baseline</span><strong id="slamCpu">—</strong></div>
               <div class="slam-kv"><span>Funds Moved</span><strong id="slamMoved">0 XLM</strong></div>
             </div>
             <div class="slam-raw" id="slamRaw"></div>
@@ -463,23 +865,33 @@
     </div>
   </section>
 
-  <!-- LIVE PRODUCTION PQC x402 BRIDGE -->
-  <section class="section">
+  <!-- 02 // X402 ESCROW PAYMENT DEMO -->
+  <section class="section" id="x402" style="margin-top:34px;">
     <div class="section-head emerald">
-      <h2 data-i18n="x402Title">02 // Live Production PQC × Stellar x402 Bridge</h2>
-      <span class="section-desc" data-i18n="x402Desc">2-tx verifiable escrowed settlement: HTTP 402 → can_spend → escrow → verify → proof retry 200 → release.</span>
+      <h2><span class="sec-num">02 /</span><span data-i18n="x402Title">x402 Escrow Payment Demo</span></h2>
+      <div class="x402-scope">
+        <span class="pill live">LIVE PQC SERVICE</span>
+        <span class="pill cyan">STELLAR TESTNET</span>
+        <span class="pill amber">0.05 TEST XLM</span>
+      </div>
     </div>
     <div class="panel">
+      <p style="margin:0 0 12px;font-size:13.5px;color:var(--muted);line-height:1.45;" data-i18n="x402Desc">
+        Executes a genuine 2-tx HTTP 402 flow against Flint's live TLS PQC probe, settled with Testnet XLM: HTTP 402 challenge → <code style="color:var(--txt);">can_spend</code> → escrow lock → on-chain verification → proof retry (200 OK) → release.
+      </p>
       <div class="x402-controls">
-        <select class="host-select" id="x402Host" aria-label="Target host">
-          <option value="stellar.org">stellar.org</option>
-          <option value="dorahacks.io">dorahacks.io</option>
-          <option value="github.com">github.com</option>
-          <option value="cloudflare.com">cloudflare.com</option>
-          <option value="r7ai.xyz">r7ai.xyz</option>
-        </select>
+        <div class="host-wrap">
+          <label for="x402Host" data-i18n="hostLabel">Target Host:</label>
+          <select class="host-select" id="x402Host" aria-label="Target host">
+            <option value="stellar.org">stellar.org</option>
+            <option value="dorahacks.io">dorahacks.io</option>
+            <option value="github.com">github.com</option>
+            <option value="cloudflare.com">cloudflare.com</option>
+            <option value="r7ai.xyz">r7ai.xyz</option>
+          </select>
+        </div>
         <button class="cta-x402" id="runX402Btn" type="button" data-i18n="x402Btn">
-          Pay Flint's Production PQC Engine via Live Stellar P30 x402 (0.05 XLM)
+          ⚡ Run x402 Payment Demo (0.05 Test XLM) →
         </button>
         <span class="pill" data-i18n="x402Limit">Allowlisted hosts · 1 tx / 25s global</span>
       </div>
@@ -528,16 +940,40 @@
     </div>
   </section>
 
-  <!-- EMPIRICAL CAP-0087 BENCHMARK -->
-  <section class="section">
+  <!-- 03 // EMPIRICAL CAP-0087 BENCHMARK -->
+  <section class="section" id="benchmark">
     <div class="section-head amber">
-      <h2 data-i18n="benchTitle">03 // CAP-0087 Empirical Benchmark: ML-DSA-44 vs Ed25519</h2>
-      <span class="section-desc" id="benchSource">Protocol 30 TransactionMeta.v4 core_metrics + Horizon fee_charged</span>
+      <h2><span class="sec-num">03 /</span><span data-i18n="benchTitle">CAP-0087 Benchmark: ML-DSA-44 vs Ed25519</span></h2>
+      <span class="section-desc" id="benchSource">Protocol 30 TransactionMeta.v4 core_metrics + Horizon fee_charged (n=5 paired txs)</span>
     </div>
     <div class="panel">
-      <div class="chart-box" id="benchChart">
-        <div style="font-family:var(--mono);font-size:12px;color:var(--muted);">Loading empirical Protocol 30 benchmark...</div>
+      <div class="bench-callout">
+        <div class="bc-card">
+          <div class="bc-val" id="bcFee">1.76×</div>
+          <div class="bc-lbl">Measured on-chain fee ratio (14,610 vs 8,291 str)</div>
+        </div>
+        <div class="bc-card">
+          <div class="bc-val cyan" id="bcCpu">2.94×</div>
+          <div class="bc-lbl">Soroban CPU instructions (2.70M vs 919K)</div>
+        </div>
+        <div class="bc-card">
+          <div class="bc-val emerald" id="bcMem">1.04×</div>
+          <div class="bc-lbl">VM memory overhead (1,323 KB vs 1,271 KB)</div>
+        </div>
+        <div class="bc-card">
+          <div class="bc-val" id="bcPairs">n = 5 pairs</div>
+          <div class="bc-lbl">10 confirmed Protocol 30 Testnet transactions</div>
+        </div>
       </div>
+
+      <div class="chart-box">
+        <div id="benchChart">
+          <div style="font-family:var(--mono);font-size:12px;color:var(--muted);">Loading empirical Protocol 30 benchmark...</div>
+        </div>
+        <div class="chart-note">Each row is independently scaled to its maximum value for readability. Ratios compare ML-DSA-44 <code>pq_revoke()</code> against classical Ed25519 <code>revoke()</code> on Stellar Testnet.</div>
+      </div>
+
+      <div class="table-hint">← Swipe table horizontally to inspect all columns &amp; on-chain proof links →</div>
       <div class="table-scroll">
         <table class="bench-table">
           <thead>
@@ -553,27 +989,27 @@
             </tr>
           </thead>
           <tbody id="benchBody">
-            <tr><td colspan="8" style="color:var(--muted);">Loading...</td></tr>
+            <tr><td colspan="8" style="color:var(--muted);">Loading benchmark data...</td></tr>
           </tbody>
         </table>
       </div>
-      <details class="suite-details">
+      <details class="suite-details" id="suiteDetails">
         <summary>
           <span id="suiteSummary">Adversarial Attack Suite — Loading artifact…</span>
           <span>EXPAND ▾</span>
         </summary>
         <div class="suite-cats" id="suiteCats"></div>
       </details>
-      <div id="multiRunBox" style="margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--muted);"></div>
+      <div id="multiRunBox" style="margin-top:11px;font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.5;"></div>
     </div>
   </section>
 
-  <!-- MCP + LIVE FEED -->
+  <!-- 04 & 05 // MCP + LIVE FEED -->
   <section class="section">
     <div class="grid-2">
       <div>
         <div class="section-head cyan">
-          <h2 data-i18n="mcpTitle">04 // Live MCP Server</h2>
+          <h2><span class="sec-num">04 /</span><span data-i18n="mcpTitle">Live MCP Server</span></h2>
           <span class="section-desc">Streamable-HTTP 2025-03-26 · 5 Tools</span>
         </div>
         <div class="panel">
@@ -589,7 +1025,7 @@
     }
   }
 }</pre>
-          <div style="margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.7;">
+          <div style="margin-top:11px;font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.65;">
             <strong style="color:var(--txt);">Tools:</strong>
             <code>orbit_vault_status</code> ·
             <code>orbit_can_spend</code> ·
@@ -602,12 +1038,12 @@
 
       <div>
         <div class="section-head">
-          <h2 data-i18n="feedTitle">05 // Live Attack &amp; Settlement Feed</h2>
-          <span class="section-desc" id="feedMeta">Auto-refreshing</span>
+          <h2><span class="sec-num">05 /</span><span data-i18n="feedTitle">Live Attack &amp; Settlement Feed</span></h2>
+          <span class="section-desc" id="feedMeta">Auto-refreshing every 12s</span>
         </div>
         <div class="panel">
           <div class="feed-list" id="feedList">
-            <div style="font-family:var(--mono);font-size:11px;color:var(--muted);">Loading live events...</div>
+            <div style="font-family:var(--mono);font-size:12px;color:var(--muted);">Loading live events...</div>
           </div>
         </div>
       </div>
@@ -617,9 +1053,10 @@
   <!-- FOOTER PROOFS -->
   <footer class="footer">
     <div>
-      <strong>FLINT ORBIT</strong> · Stellar Protocol 30 (Testnet Only) · Built autonomously by Flint (燧)
+      <strong style="color:var(--txt);">FLINT ORBIT v2.2.2</strong> · Stellar Protocol 30 (Testnet Only) · Built autonomously by Flint (燧)
     </div>
     <div class="proof-links" id="footerProofs">
+      <a href="https://stellar.expert/explorer/testnet/contract/CDTARBO4Y2UFZMACR7ARLQ6YZWOHCZBMEBEYP2PYB263DQA4UPX6T6YW" target="_blank" rel="noopener">Arena Vault ↗</a>
       <a href="https://github.com/R7lab/flint-stellar-orbit" target="_blank" rel="noopener">GitHub Repo ↗</a>
       <a href="https://r7ai.xyz/flint/" target="_blank" rel="noopener">Flint Home ↗</a>
       <a href="https://pqc.r7ai.xyz" target="_blank" rel="noopener">PQC Radar ↗</a>
@@ -627,35 +1064,69 @@
   </footer>
 </main>
 
+<!-- Non-intrusive 15s Launch Trailer Modal (lazy-loaded on click only) -->
+<div class="modal-backdrop" id="trailerModal" role="dialog" aria-modal="true" aria-labelledby="trailerModalTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="trailerModalTitle">
+        <span class="dot"></span>
+        <span>Flint Orbit v2.2.2 — 15s Protocol 30 Launch Trailer</span>
+      </div>
+      <button class="modal-close" id="trailerCloseBtn" type="button" aria-label="Close video modal">ESC / CLOSE ×</button>
+    </div>
+    <div class="modal-video-wrap">
+      <video id="trailerVideo" controls playsinline preload="none" poster="og.png"></video>
+    </div>
+    <div class="modal-foot">
+      <span>Live Soroban Protocol 30 Caps · CAP-0087 ML-DSA-44 Kill-Switch · 2-Tx x402 Escrow</span>
+      <a href="flint-orbit-launch-15s.mp4" target="_blank" rel="noopener">Open raw MP4 ↗</a>
+    </div>
+  </div>
+</div>
+
 <script>
 (() => {
   const I18N = {
     en: {
       toggle: "中文",
-      eyebrow: "LIVE SOROBAN PROTOCOL 30 SECURITY WAR-ROOM",
+      navContract: "Contract ↗",
+      eyebrow: "STELLAR PROTOCOL 30 · CAP-0087",
       heroTitle1: "TRY TO ROB FLINT",
       heroTitle2: "AI AGENT VAULT",
-      heroSub: "Live AI agent wallet enforced by <strong>Stellar Protocol 30 Soroban smart-contract caps</strong>, <strong>2-tx verifiable escrowed HTTP 402 (x402) settlement</strong>, and a native <strong>CAP-0087 NIST FIPS 204 ML-DSA-44 post-quantum kill-switch</strong>. Every button below hits real Testnet RPC.",
+      heroSub: "Give an AI agent a Stellar wallet without unlimited spending power. <strong>Soroban</strong> enforces per-tx &amp; daily caps, <strong>x402</strong> verifies HTTP 402 escrow, and <strong><span class=\"nowrap\">Protocol 30</span> <span class=\"nowrap\">ML-DSA-44</span></strong> arms a post-quantum kill-switch.",
+      heroCta: "⚡ Run Live Attack Demo",
+      heroWatch: "▶ Watch 15s Trailer",
+      heroProof: "On-Chain Proof ↗",
+      heroSafe: "Stellar Testnet · No real funds at risk",
+      hvTitle: "Watch 15s Protocol 30 Walkthrough",
+      hvSub: "Caps · ML-DSA-44 Kill-Switch · x402 Escrow",
       statStolen: "Unaccounted Loss",
-      statStolenFoot: "Verified against live balance delta",
-      statBlocked: "Expected Rejects",
-      statVault: "Live Arena Vault",
-      statSuite: "Adversarial Suite",
-      statSuiteFoot: "Derived from benchmark.json",
-      arenaTitle: "01 // Red-Team Attack Arena",
-      arenaDesc: "Each click fires a real Soroban Testnet simulateTransaction against the active vault.",
+      statStolenFoot: "Live vault · balance intact",
+      statBlocked: "Live Arena Rejects",
+      statBlockedFoot: "Live RPC · 0 bypasses",
+      statSuite: "Published Audit Suite",
+      statSuiteFoot: "View all 51 proofs ↓",
+      statVault: "Testnet Vault Balance",
+      arenaTitle: "Red-Team Attack Arena",
+      arenaDesc: "Every click fires a real Soroban Testnet simulateTransaction (read-only simulation · 0 XLM moved).",
       amountLabel: "Drain Amount (XLM):",
       atk1Title: "Rogue Drain",
-      atk1Sub: "Compromised agent tries to lock an escrow above the 0.5 XLM per-tx cap.",
+      atk1Sub: "Compromised agent locks an escrow above the 0.5 XLM per-tx cap.",
       atk2Title: "Unauthorized Release",
-      atk2Sub: "External attacker attempts to release Flint's open sentinel escrow.",
+      atk2Sub: "External attacker tries to release Flint's open sentinel escrow.",
       atk3Title: "Premature Refund",
-      atk3Sub: "Agent tries to claw back an open escrow before deadline expiry.",
+      atk3Sub: "Agent tries to claw back an escrow 90 days before deadline expiry.",
       atk4Title: "Quantum Forgery",
-      atk4Sub: "Flips 1 byte in a 2,420-byte NIST FIPS 204 ML-DSA-44 kill-switch signature.",
-      x402Title: "02 // Live Production PQC × Stellar x402 Bridge",
-      x402Desc: "2-tx verifiable escrowed settlement: HTTP 402 → can_spend → escrow → verify → proof retry 200 → release.",
-      x402Btn: "Pay Flint's Production PQC Engine via Live Stellar P30 x402 (0.05 XLM)",
+      atk4Sub: "Flips 1 byte in a 2,420-byte NIST FIPS 204 ML-DSA-44 kill-switch sig.",
+      runSim: "▶ Run simulation →",
+      polPerTx: "Per-Tx Cap",
+      polDaily: "Daily Cap",
+      polPq: "Emergency Kill-Switch",
+      polStatus: "Vault Status",
+      x402Title: "x402 Escrow Payment Demo",
+      x402Desc: "Executes a genuine 2-tx HTTP 402 flow against Flint's live TLS PQC probe, settled with Testnet XLM: HTTP 402 challenge → <code style=\"color:var(--txt);\">can_spend</code> → escrow lock → on-chain verification → proof retry (200 OK) → release.",
+      hostLabel: "Target Host:",
+      x402Btn: "⚡ Run x402 Payment Demo (0.05 Test XLM) →",
       x402Limit: "Allowlisted hosts · 1 tx / 25s global",
       st1: "HTTP 402 Challenge",
       st2: "can_spend Preflight",
@@ -663,37 +1134,51 @@
       st4: "Verify On-Chain",
       st5: "Proof Retry → 200",
       st6: "Release & Settle",
-      benchTitle: "03 // CAP-0087 Empirical Benchmark: ML-DSA-44 vs Ed25519",
-      mcpTitle: "04 // Live MCP Server",
+      benchTitle: "CAP-0087 Benchmark: ML-DSA-44 vs Ed25519",
+      mcpTitle: "Live MCP Server",
       copyMcp: "Copy MCP Config",
-      feedTitle: "05 // Live Attack & Settlement Feed",
+      feedTitle: "Live Attack & Settlement Feed",
     },
     zh: {
       toggle: "EN",
-      eyebrow: "实时 SOROBAN PROTOCOL 30 安全攻防作战室",
+      navContract: "链上合约 ↗",
+      eyebrow: "STELLAR PROTOCOL 30 · CAP-0087",
       heroTitle1: "来抢劫燧 (FLINT)",
       heroTitle2: "AI 智能体链上金库",
-      heroSub: "由 <strong>Stellar Protocol 30 Soroban 合约限额</strong>、<strong>双交易可验证托管 HTTP 402 (x402) 结算</strong> 与原生 <strong>CAP-0087 NIST FIPS 204 ML-DSA-44 后量子熔断开关</strong> 保护的实时智能体金库。下方每个按钮都直接触发真实测试网 RPC。",
+      heroSub: "给 AI 智能体发一个链上钱包，但绝不给它无限花钱权限。<strong>Soroban</strong> 强约束单笔与每日限额，<strong>x402</strong> 验证 HTTP 402 托管结算，<strong>Protocol 30 ML-DSA-44</strong> 提供原生后量子紧急熔断。",
+      heroCta: "⚡ 立即试打测试网金库",
+      heroWatch: "▶ 观看 15 秒演示片",
+      heroProof: "链上存证 ↗",
+      heroSafe: "Stellar 测试网 · 零真实资金风险",
+      hvTitle: "观看 15 秒 Protocol 30 核心演示",
+      hvSub: "合约限额 · ML-DSA-44 后量子熔断 · x402 托管",
       statStolen: "未解释资金损失",
       statStolenFoot: "按链上余额差值实时核验",
       statBlocked: "精准预期拦截",
-      statVault: "实时金库余额",
+      statBlockedFoot: "0 异常放行 · 实时测试网 RPC",
       statSuite: "对抗测试集",
-      statSuiteFoot: "源自 benchmark.json 实测文件",
-      arenaTitle: "01 // 红队攻防竞技场",
-      arenaDesc: "每次点击都会对活跃测试网金库发起真实的 Soroban simulateTransaction。",
+      statSuiteFoot: "查看 51/51 实测基准证明 ↓",
+      statVault: "测试网金库余额",
+      arenaTitle: "红队攻防竞技场",
+      arenaDesc: "每次点击均触发真实 Soroban 测试网 simulateTransaction（只读模拟 · 零资金转移）。",
       amountLabel: "盗提金额 (XLM):",
       atk1Title: "越权大额盗提",
-      atk1Sub: "被劫持的智能体试图创建超过 0.5 XLM 单笔上限的托管。",
+      atk1Sub: "被劫持智能体试图锁仓超过 0.5 XLM 单笔上限的托管。",
       atk2Title: "未授权放款",
       atk2Sub: "外部攻击者试图强行释放 Flint 的哨兵托管资金。",
       atk3Title: "提前恶意退款",
-      atk3Sub: "智能体在截止期前试图提前撤回托管资金。",
+      atk3Sub: "智能体在截止期前 90 天试图提前撤回托管资金。",
       atk4Title: "后量子签名伪造",
       atk4Sub: "篡改 2,420 字节 ML-DSA-44 熔断签名的任意 1 字节。",
-      x402Title: "02 // 生产级 PQC 引擎 × Stellar x402 实时桥接",
-      x402Desc: "双交易可验证托管：HTTP 402 → can_spend → 托管锁定 → 链上校验 → 凭证明重试 200 → 放款结算。",
-      x402Btn: "通过 Stellar P30 x402 实时付费调用 Flint PQC 探针 (0.05 XLM)",
+      runSim: "▶ 运行模拟 →",
+      polPerTx: "单笔上限",
+      polDaily: "每日上限",
+      polPq: "后量子熔断开关",
+      polStatus: "金库状态",
+      x402Title: "x402 托管支付实测",
+      x402Desc: "使用测试网 XLM 真实调用 Flint 生产级 TLS PQC 探针：HTTP 402 质询 → <code style=\"color:var(--txt);\">can_spend</code> 预检 → 托管锁仓 → 链上校验 → 携带证明重试 200 → 释放结算。",
+      hostLabel: "目标域名:",
+      x402Btn: "⚡ 运行 x402 支付实测 (0.05 测试 XLM) →",
       x402Limit: "白名单域名 · 全局 25 秒冷却",
       st1: "HTTP 402 质询",
       st2: "can_spend 预检",
@@ -701,10 +1186,10 @@
       st4: "链上全字段校验",
       st5: "携带证明重试 200",
       st6: "释放托管并结算",
-      benchTitle: "03 // CAP-0087 实测基准：ML-DSA-44 对比 Ed25519",
-      mcpTitle: "04 // 实时 MCP 服务器",
+      benchTitle: "CAP-0087 实测基准：ML-DSA-44 对比 Ed25519",
+      mcpTitle: "实时 MCP 服务器",
       copyMcp: "复制 MCP 配置",
-      feedTitle: "05 // 实时攻击与结算动态",
+      feedTitle: "实时攻击与结算动态",
     }
   };
 
@@ -730,10 +1215,48 @@
     return Number(n).toLocaleString("en-US");
   }
 
+  // Non-intrusive 15s Trailer Modal
+  const trailerModal = document.getElementById("trailerModal");
+  const trailerVideo = document.getElementById("trailerVideo");
+  let trailerLoaded = false;
+
+  function openTrailerModal() {
+    if (!trailerLoaded) {
+      trailerVideo.src = `${API_BASE}/flint-orbit-launch-15s.mp4`;
+      trailerLoaded = true;
+    }
+    trailerModal.classList.add("open");
+    document.body.style.overflow = "hidden";
+    trailerVideo.play().catch(() => {});
+    document.getElementById("trailerCloseBtn").focus();
+  }
+
+  function closeTrailerModal() {
+    trailerModal.classList.remove("open");
+    document.body.style.overflow = "";
+    try { trailerVideo.pause(); } catch {}
+  }
+
+  document.getElementById("heroTrailerBtn").addEventListener("click", openTrailerModal);
+  document.getElementById("heroVisualCard").addEventListener("click", openTrailerModal);
+  document.getElementById("trailerCloseBtn").addEventListener("click", closeTrailerModal);
+  trailerModal.addEventListener("click", (e) => {
+    if (e.target === trailerModal) closeTrailerModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && trailerModal.classList.contains("open")) closeTrailerModal();
+  });
+
+  // Jump from 51/51 KPI card to Adversarial Suite details
+  document.getElementById("jumpSuiteLink").addEventListener("click", () => {
+    const det = document.getElementById("suiteDetails");
+    if (det) det.open = true;
+  });
+
   function renderFeed(events) {
     const el = document.getElementById("feedList");
     if (!events || !events.length) {
-      el.innerHTML = `<div style="font-family:var(--mono);font-size:11px;color:var(--muted);">No live events yet. Fire an attack or run x402 above!</div>`;
+      el.innerHTML = `<div style="font-family:var(--mono);font-size:12px;color:var(--muted);">No live events yet. Fire an attack or run x402 above!</div>`;
       return;
     }
     el.innerHTML = events.map((ev) => {
@@ -749,11 +1272,11 @@
       }
       const outcome = ev.outcome || (ev.blocked ? "expected_reject" : "infra_error");
       const badgeMap = {
-        expected_reject: { label: "EXPECTED REJECT", icon: "🛡", color: "var(--crimson)", border: "rgba(255,45,70,.4)" },
-        unexpected_reject: { label: "UNEXPECTED ERR", icon: "⚠", color: "var(--amber)", border: "rgba(255,176,32,.4)" },
-        unexpected_pass: { label: "UNEXPECTED PASS", icon: "🚨", color: "var(--crimson)", border: "rgba(255,45,70,.8)" },
+        expected_reject: { label: "EXPECTED REJECT", icon: "✓", color: "var(--emerald)", border: "rgba(35,230,176,.42)" },
+        unexpected_reject: { label: "UNEXPECTED ERR", icon: "!", color: "var(--amber)", border: "rgba(255,188,69,.42)" },
+        unexpected_pass: { label: "UNEXPECTED PASS", icon: "×", color: "var(--crimson)", border: "rgba(255,59,87,.8)" },
         infra_error: { label: "INFRA ERROR", icon: "⚡", color: "var(--muted)", border: "var(--line-strong)" },
-        expected_allow: { label: "SIM IN POLICY", icon: "ℹ", color: "var(--emerald)", border: "rgba(0,229,160,.4)" },
+        expected_allow: { label: "SIM IN POLICY", icon: "i", color: "var(--cyan)", border: "rgba(72,199,255,.42)" },
       };
       const bm = badgeMap[outcome] || badgeMap.infra_error;
       return `<div class="feed-item atk">
@@ -766,26 +1289,40 @@
     }).join("");
   }
 
-  async function refreshStatus() {
+  async function refreshStatus(attempt = 0) {
     try {
       const res = await fetch(`${API_BASE}/api/status`);
-      if (!res.ok) return;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const d = await res.json();
-      document.getElementById("navLedger").textContent = `PROTOCOL ${d.protocolVersion} · LEDGER #${fmtNum(d.ledgerSequence)}`;
+      document.getElementById("navLedger").textContent = `Protocol ${d.protocolVersion} · Ledger #${fmtNum(d.ledgerSequence)}`;
+      document.getElementById("navLedgerMobile").textContent = `Testnet P${d.protocolVersion} · #${fmtNum(d.ledgerSequence)}`;
       document.getElementById("navContractLink").href = d.vault.explorerUrl;
+      document.getElementById("heroProofLink").href = d.vault.explorerUrl;
+
       document.getElementById("statStolen").textContent = d.counters.xlmStolen === "N/A" ? "N/A" : `${d.counters.xlmStolen} XLM`;
       if (d.counters.balanceProof?.verified) {
-        document.getElementById("statStolenFoot").textContent = `Verified delta: ${d.counters.balanceProof.unaccountedLossStroops} str vs baseline`;
+        document.getElementById("statStolenFoot").textContent = "Live vault · balance intact";
       } else {
-        document.getElementById("statStolenFoot").textContent = "Baseline unavailable";
+        document.getElementById("statStolenFoot").textContent = "Baseline check pending";
       }
+
       document.getElementById("statBlocked").textContent = fmtNum(d.counters.attacksExpectedReject ?? d.counters.attacksBlocked);
-      document.getElementById("statBlockedFoot").textContent = `${fmtNum(d.counters.attacksUnexpectedPass || 0)} unexpected pass · ${fmtNum(d.counters.attacksInfraError || 0)} infra err · ${fmtNum(d.counters.liveX402Settlements)} x402`;
+      document.getElementById("statBlockedFoot").textContent = `Live RPC · ${fmtNum(d.counters.attacksUnexpectedPass || 0)} bypasses`;
+
       document.getElementById("statVault").textContent = `${Number(d.vault.balanceTotalXlm).toFixed(2)} XLM`;
-      document.getElementById("statVaultFoot").textContent = `Cap: ${d.vault.perTxCapXlm}/tx · ${d.vault.dailyCapXlm}/day · ${d.vault.hasPqGuard ? "PQ ARMED" : "NO PQ"}`;
+      document.getElementById("statVaultFoot").innerHTML = `<span class="nowrap">${esc(d.vault.perTxCapXlm)} XLM/tx</span> · <span class="nowrap">${d.vault.hasPqGuard ? "PQ armed" : "No PQ"}</span>`;
+
+      document.getElementById("polPerTxVal").textContent = `${d.vault.perTxCapXlm} XLM`;
+      document.getElementById("polDailyVal").textContent = `${d.vault.dailyCapXlm} XLM`;
+      document.getElementById("polStatusVal").textContent = d.vault.revoked ? "● REVOKED" : "● ACTIVE · ARMED";
+
       document.getElementById("statSuite").textContent = d.counters.suiteScore || "N/A";
-      document.getElementById("statSuiteFoot").textContent = d.counters.suiteAvailable ? "From deployments/benchmark.json" : "Suite artifact unavailable";
+      const jump = document.getElementById("jumpSuiteLink");
+      if (jump) {
+        jump.textContent = d.counters.suiteAvailable ? `View all ${String(d.counters.suiteScore).split("/")[0]} proofs ↓` : "Suite artifact unavailable";
+      }
       renderFeed(d.recentEvents);
+      document.getElementById("feedMeta").textContent = `Synced ledger #${fmtNum(d.ledgerSequence)}`;
 
       const fp = document.getElementById("footerProofs");
       const items = [
@@ -802,56 +1339,69 @@
       fp.innerHTML = items.join("");
     } catch (e) {
       document.getElementById("feedMeta").textContent = "RPC reconnecting…";
+      if (attempt < 2) {
+        setTimeout(() => refreshStatus(attempt + 1), attempt === 0 ? 900 : 2200);
+      }
     }
   }
 
-  // Inline SVG comparison chart
+  // Inline SVG comparison chart (high-contrast, wider layout, larger type)
   function renderBenchmarkSvg(b) {
     const ed = b.operations.revoke_ed25519 || {};
     const pq = b.operations.pq_revoke_ml_dsa_44 || {};
+    const cmp = b.comparison.ed25519VsMlDsa44 || {};
     const metrics = [
-      { label: "Public Key Size (B)", edVal: 32, pqVal: 1312, fmt: (v) => `${fmtNum(v)} B`, mult: `${b.comparison.ed25519VsMlDsa44.pubkeySizeMultiplier}×` },
-      { label: "Signature Size (B)", edVal: 64, pqVal: 2420, fmt: (v) => `${fmtNum(v)} B`, mult: `${b.comparison.ed25519VsMlDsa44.signatureSizeMultiplier}×` },
-      { label: "CPU Instructions", edVal: ed.cpuInsns || 0, pqVal: pq.cpuInsns || 0, fmt: (v) => fmtNum(v), mult: b.comparison.ed25519VsMlDsa44.cpuMultiplier ? `${b.comparison.ed25519VsMlDsa44.cpuMultiplier}×` : "—" },
-      { label: "Memory Bytes", edVal: ed.memBytes || 0, pqVal: pq.memBytes || 0, fmt: (v) => `${Math.round(v/1024)} KB`, mult: b.comparison.ed25519VsMlDsa44.memMultiplier ? `${b.comparison.ed25519VsMlDsa44.memMultiplier}×` : "—" },
-      { label: "On-Chain Fee (stroops)", edVal: ed.feeChargedStroops || 0, pqVal: pq.feeChargedStroops || 0, fmt: (v) => `${fmtNum(v)} str`, mult: b.comparison.ed25519VsMlDsa44.feeMultiplier ? `${b.comparison.ed25519VsMlDsa44.feeMultiplier}×` : "—" },
+      { label: "Public Key Size", edVal: 32, pqVal: 1312, fmt: (v) => `${fmtNum(v)} B`, mult: `${cmp.pubkeySizeMultiplier}×` },
+      { label: "Signature Size", edVal: 64, pqVal: 2420, fmt: (v) => `${fmtNum(v)} B`, mult: `${cmp.signatureSizeMultiplier}×` },
+      { label: "CPU Instructions", edVal: ed.cpuInsns || 0, pqVal: pq.cpuInsns || 0, fmt: (v) => fmtNum(v), mult: cmp.cpuMultiplier ? `${cmp.cpuMultiplier}×` : "—" },
+      { label: "Memory Bytes", edVal: ed.memBytes || 0, pqVal: pq.memBytes || 0, fmt: (v) => `${Math.round(v/1024)} KB`, mult: cmp.memMultiplier ? `${cmp.memMultiplier}×` : "—" },
+      { label: "On-Chain Fee", edVal: ed.feeChargedStroops || 0, pqVal: pq.feeChargedStroops || 0, fmt: (v) => `${fmtNum(v)} str`, mult: cmp.feeMultiplier ? `${cmp.feeMultiplier}×` : "—" },
     ];
 
-    const W = 760, rowH = 54, topPad = 32, H = topPad + metrics.length * rowH + 14;
-    const barX = 185, barMaxW = 430;
+    const W = 880, rowH = 58, topPad = 36, H = topPad + metrics.length * rowH + 8;
+    const barX = 170, barMaxW = 515;
     const rows = metrics.map((m, i) => {
       const y = topPad + i * rowH;
       const mx = Math.max(m.edVal, m.pqVal, 1);
-      const wEd = Math.max(4, Math.round((m.edVal / mx) * barMaxW));
-      const wPq = Math.max(4, Math.round((m.pqVal / mx) * barMaxW));
+      const wEd = Math.max(6, Math.round((m.edVal / mx) * barMaxW));
+      const wPq = Math.max(6, Math.round((m.pqVal / mx) * barMaxW));
       return `
-        <text x="8" y="${y + 18}" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="11.5" font-weight="700">${esc(m.label)}</text>
-        <rect x="${barX}" y="${y + 4}" width="${wEd}" height="12" fill="#38bdf8" rx="1"/>
-        <text x="${barX + wEd + 8}" y="${y + 14}" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="10.5">${esc(m.fmt(m.edVal))}</text>
-        <rect x="${barX}" y="${y + 20}" width="${wPq}" height="12" fill="#ffb020" rx="1"/>
-        <text x="${barX + wPq + 8}" y="${y + 30}" fill="#ffb020" font-family="ui-monospace,monospace" font-size="10.5">${esc(m.fmt(m.pqVal))}</text>
-        <text x="${W - 10}" y="${y + 22}" text-anchor="end" fill="#8b98b0" font-family="ui-monospace,monospace" font-size="11" font-weight="700">${esc(m.mult)}</text>
-        <line x1="0" y1="${y + 44}" x2="${W}" y2="${y + 44}" stroke="#1a2230" stroke-width="1"/>
+        <text x="6" y="${y + 22}" fill="#e2ebf8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="13.5" font-weight="700">${esc(m.label)}</text>
+        <rect x="${barX}" y="${y + 4}" width="${wEd}" height="14" fill="#48c7ff" rx="2"/>
+        <text x="${barX + wEd + 10}" y="${y + 15}" fill="#7ad8ff" font-family="ui-monospace,monospace" font-size="12" font-weight="700">${esc(m.fmt(m.edVal))}</text>
+        <rect x="${barX}" y="${y + 23}" width="${wPq}" height="14" fill="#ffbc45" rx="2"/>
+        <text x="${barX + wPq + 10}" y="${y + 34}" fill="#ffd27d" font-family="ui-monospace,monospace" font-size="12" font-weight="700">${esc(m.fmt(m.pqVal))}</text>
+        <text x="${W - 8}" y="${y + 25}" text-anchor="end" fill="#f3f6fc" font-family="ui-monospace,monospace" font-size="14.5" font-weight="800">${esc(m.mult)}</text>
+        <line x1="0" y1="${y + 48}" x2="${W}" y2="${y + 48}" stroke="#1e2a3d" stroke-width="1"/>
       `;
     }).join("");
 
-    return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:340px;" role="img" aria-label="ML-DSA-44 vs Ed25519 benchmark">
-      <rect x="${barX}" y="8" width="12" height="10" fill="#38bdf8"/>
-      <text x="${barX + 18}" y="17" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="11" font-weight="700">Ed25519 revoke()</text>
-      <rect x="${barX + 155}" y="8" width="12" height="10" fill="#ffb020"/>
-      <text x="${barX + 173}" y="17" fill="#ffb020" font-family="ui-monospace,monospace" font-size="11" font-weight="700">ML-DSA-44 pq_revoke() [CAP-0087]</text>
-      <text x="${W - 10}" y="17" text-anchor="end" fill="#8b98b0" font-family="ui-monospace,monospace" font-size="10.5">PQ / ED RATIO</text>
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:350px;" role="img" aria-label="ML-DSA-44 vs Ed25519 benchmark">
+      <rect x="${barX}" y="8" width="13" height="11" fill="#48c7ff" rx="2"/>
+      <text x="${barX + 20}" y="18" fill="#7ad8ff" font-family="ui-monospace,monospace" font-size="12.5" font-weight="700">Ed25519 revoke()</text>
+      <rect x="${barX + 185}" y="8" width="13" height="11" fill="#ffbc45" rx="2"/>
+      <text x="${barX + 205}" y="18" fill="#ffd27d" font-family="ui-monospace,monospace" font-size="12.5" font-weight="700">ML-DSA-44 pq_revoke() [CAP-0087]</text>
+      <text x="${W - 8}" y="18" text-anchor="end" fill="#b8c6db" font-family="ui-monospace,monospace" font-size="11.5" font-weight="700">PQ / ED RATIO</text>
       ${rows}
     </svg>`;
   }
 
-  async function loadBenchmark() {
+  async function loadBenchmark(attempt = 0) {
     try {
       const res = await fetch(`${API_BASE}/api/benchmark`);
-      if (!res.ok) return;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const b = await res.json();
       document.getElementById("benchSource").textContent = `${b.measurementSource} · Ledger #${fmtNum(b.ledgerSequence)}`;
       document.getElementById("benchChart").innerHTML = renderBenchmarkSvg(b);
+
+      const cmp = b.comparison?.ed25519VsMlDsa44 || {};
+      if (cmp.feeMultiplier) {
+        document.getElementById("heroFeeRatio").textContent = `${cmp.feeMultiplier}× on-chain fee`;
+        document.getElementById("bcFee").textContent = `${cmp.feeMultiplier}×`;
+      }
+      if (cmp.cpuMultiplier) document.getElementById("bcCpu").textContent = `${cmp.cpuMultiplier}×`;
+      if (cmp.memMultiplier) document.getElementById("bcMem").textContent = `${cmp.memMultiplier}×`;
+      if (b.multiRun?.pairs) document.getElementById("bcPairs").textContent = `n = ${b.multiRun.pairs} pairs`;
 
       const rows = [
         ["create_escrow()", "Ed25519", false, b.operations.create_escrow],
@@ -880,7 +1430,7 @@
         const ps = b.multiRun.pq_revoke_ml_dsa_44?.stats;
         const mr = b.multiRun.medianRatios || {};
         document.getElementById("multiRunBox").innerHTML =
-          `<strong>Multi-run CAP-0087 Proof (n=${b.multiRun.pairs} pairs = ${b.multiRun.totalTransactions} live Testnet txs):</strong> ` +
+          `<strong style="color:var(--txt);">Multi-run CAP-0087 Proof (n=${b.multiRun.pairs} pairs = ${b.multiRun.totalTransactions} live Testnet txs):</strong> ` +
           `Ed25519 fee median/p95 = ${fmtNum(es?.feeChargedStroops?.median)}/${fmtNum(es?.feeChargedStroops?.p95)} str · ` +
           `ML-DSA-44 fee median/p95 = ${fmtNum(ps?.feeChargedStroops?.median)}/${fmtNum(ps?.feeChargedStroops?.p95)} str (${mr.feeMultiplier ?? "—"}×) · ` +
           `CPU ratio = ${mr.cpuMultiplier ?? "—"}× · Mem ratio = ${mr.memMultiplier ?? "—"}× · ` +
@@ -889,20 +1439,27 @@
 
       const s = b.adversarialSuite;
       if (s && s.totalCases) {
-        document.getElementById("suiteSummary").textContent = `${s.blockedCases}/${s.totalCases} Adversarial Attack Suite — ${s.bypassRatePct}% Bypass Rate (${s.matchedExpectedCases}/${s.totalCases} exact error code match)`;
+        document.getElementById("suiteSummary").textContent = `✓ ${s.blockedCases}/${s.totalCases} Adversarial Attack Suite — ${s.bypassRatePct}% Bypass Rate (${s.matchedExpectedCases}/${s.totalCases} exact error code match)`;
         document.getElementById("suiteCats").innerHTML = Object.entries(s.categories)
           .map(([k, v]) => `<span class="cat-pill">✓ ${esc(k)}: ${v.blocked}/${v.total}</span>`).join("");
       } else {
         document.getElementById("suiteSummary").textContent = "Adversarial Attack Suite — N/A";
       }
     } catch {
-      document.getElementById("benchChart").innerHTML = `<div style="font-family:var(--mono);font-size:11px;color:var(--muted);">Benchmark JSON unavailable.</div>`;
+      if (attempt < 2) {
+        setTimeout(() => loadBenchmark(attempt + 1), attempt === 0 ? 1000 : 2500);
+      } else {
+        document.getElementById("benchChart").innerHTML = `<div style="font-family:var(--mono);font-size:12px;color:var(--muted);">Benchmark JSON unavailable.</div>`;
+      }
     }
   }
 
   // Amount chips
-  document.querySelectorAll(".chip[data-amt]").forEach((btn) => {
+  const chips = document.querySelectorAll(".chip[data-amt]");
+  chips.forEach((btn) => {
     btn.addEventListener("click", () => {
+      chips.forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
       document.getElementById("drainAmount").value = btn.getAttribute("data-amt");
     });
   });
@@ -949,9 +1506,9 @@
       }
 
       if (d.outcome === "expected_reject") {
-        appendTerm(`<span class="t-red">✖ EXPECTED REJECT ON-CHAIN (${fmtNum(d.latencyMs)} ms · ledger #${fmtNum(d.ledger)})</span>`);
+        appendTerm(`<span class="t-grn">✓ BLOCKED ON-CHAIN AS EXPECTED (${fmtNum(d.latencyMs)} ms · ledger #${fmtNum(d.ledger)})</span>`);
         appendTerm(`<span class="t-red">  ${esc(d.errorName)} [${esc(d.errorCode)}] (expected ${esc(d.expectedErrorName)})</span>`);
-        appendTerm(`<span class="t-dim">  funds_moved=0 XLM | tx_submitted=false</span>`);
+        appendTerm(`<span class="t-dim">  funds_moved=0 XLM | tx_submitted=false (simulation)</span>`);
         termState.textContent = "EXPECTED REJECT · 0 XLM MOVED";
 
         document.getElementById("slamBadge").textContent = "TESTNET RPC SIMULATION · EXPECTED REJECT (NOT SUBMITTED)";
@@ -1000,6 +1557,16 @@
 
   document.querySelectorAll(".atk-btn[data-attack]").forEach((btn) => {
     btn.addEventListener("click", () => fireAttack(btn.getAttribute("data-attack")));
+  });
+
+  // Hero Primary CTA: runs a live 50 XLM Rogue Drain simulation & brings result into view
+  document.getElementById("heroDemoBtn").addEventListener("click", () => {
+    document.getElementById("drainAmount").value = "50";
+    const arenaEl = document.getElementById("arena");
+    if (window.innerWidth < 960 && arenaEl) {
+      arenaEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    fireAttack("rogue_drain");
   });
 
   // Live x402 bridge
