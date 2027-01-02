@@ -1757,19 +1757,21 @@ const MIME = {
   ".ico": "image/x-icon",
 };
 
-function sendJson(res, status, obj, extraHeaders = {}, { corsOrigin = "*" } = {}) {
+function sendJson(res, status, obj, extraHeaders = {}, { corsOrigin = "*", headOnly = false } = {}) {
   const body = JSON.stringify(obj, (_, v) => (typeof v === "bigint" ? v.toString() : v));
+  const buf = Buffer.from(body, "utf8");
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": String(buf.length),
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
     "Access-Control-Allow-Origin": corsOrigin,
-    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, HEAD, POST, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Accept, X-Payment-Proof, Mcp-Session-Id, MCP-Protocol-Version",
     "Access-Control-Expose-Headers": "WWW-Authenticate",
     ...extraHeaders,
   });
-  res.end(body);
+  res.end(headOnly ? undefined : buf);
 }
 
 function readJsonBody(req, maxBytes = 16 * 1024) {
@@ -1809,12 +1811,14 @@ async function handleRequest(req, res) {
   const parsedUrl = new URL(req.url || "/", `http://${HOST}:${PORT}`);
   const route = normalizePath(parsedUrl.pathname);
   const ip = getClientIp(req);
+  const isRestrictedPost = route === "/api/attack" || route === "/api/live-x402";
+  const isRead = req.method === "GET" || req.method === "HEAD";
+  const headOnly = req.method === "HEAD";
 
   if (req.method === "OPTIONS") {
-    const isRestrictedPost = route === "/api/attack" || route === "/api/live-x402";
     res.writeHead(204, {
       "Access-Control-Allow-Origin": isRestrictedPost ? ALLOWED_POST_ORIGIN : "*",
-      "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, HEAD, POST, DELETE, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Accept, X-Payment-Proof, Mcp-Session-Id, MCP-Protocol-Version",
       "Access-Control-Expose-Headers": "WWW-Authenticate",
     });
@@ -1823,31 +1827,54 @@ async function handleRequest(req, res) {
   }
 
   try {
-    if (route === "/health" && req.method === "GET") {
-      return sendJson(res, 200, {
-        ok: true,
-        service: "flint-orbit",
-        version: APP_VERSION,
-        vault: ARENA_VAULT_ID,
-        txQueueDepth,
-        liveX402HourlyLimit: LIVE_X402_MAX_PER_HOUR,
-        liveX402HourlyRemaining: globalX402HourlyLimiter.peek("global").remaining,
-      });
+    if (route === "/health" && isRead) {
+      return sendJson(
+        res,
+        200,
+        {
+          ok: true,
+          service: "flint-orbit",
+          version: APP_VERSION,
+          vault: ARENA_VAULT_ID,
+          txQueueDepth,
+          liveX402HourlyLimit: LIVE_X402_MAX_PER_HOUR,
+          liveX402HourlyRemaining: globalX402HourlyLimiter.peek("global").remaining,
+        },
+        {},
+        { headOnly }
+      );
     }
 
-    if (route === "/api/status" && req.method === "GET") {
+    if (route === "/api/status" && isRead) {
       const force = parsedUrl.searchParams.get("fresh") === "1";
       const data = await getLiveStatus(force);
-      return sendJson(res, 200, data);
+      return sendJson(res, 200, data, {}, { headOnly });
     }
 
-    if (route === "/api/benchmark" && req.method === "GET") {
+    if (route === "/api/benchmark" && isRead) {
       const data = getBenchmarkData();
-      if (!data) return sendJson(res, 404, { error: "Benchmark data not available yet" });
-      return sendJson(res, 200, data, { "Cache-Control": "public, max-age=60" });
+      if (!data) return sendJson(res, 404, { error: "Benchmark data not available yet" }, {}, { headOnly });
+      return sendJson(res, 200, data, { "Cache-Control": "public, max-age=60" }, { headOnly });
     }
 
-    if (route === "/api/pqc-paid" && req.method === "GET") {
+    if (route === "/api/pqc-paid" && isRead) {
+      if (headOnly) {
+        if (String(req.headers["x-payment-proof"] || "").trim()) {
+          return sendJson(res, 405, { error: "Use GET with X-Payment-Proof" }, { Allow: "GET, OPTIONS" }, { headOnly: true });
+        }
+        const rawHost = parsedUrl.searchParams.get("host") || "stellar.org";
+        const { challenge } = computeX402Challenge(rawHost);
+        return sendJson(
+          res,
+          402,
+          {
+            error: "Payment Required: lock an on-chain Soroban escrow matching challenge.specHash and retry with X-Payment-Proof: <taskIdHex>:<createTxHash>.",
+            challenge,
+          },
+          { "WWW-Authenticate": "X402-Stellar" },
+          { headOnly: true }
+        );
+      }
       return await handlePqcPaidRequest(req, res, parsedUrl, ip);
     }
 
@@ -1938,16 +1965,22 @@ async function handleRequest(req, res) {
         res.end();
         return;
       }
-      if (req.method === "GET") {
-        return sendJson(res, 200, {
-          name: "flint-orbit-mcp",
-          version: APP_VERSION,
-          protocolVersion: MCP_PROTOCOL_VERSION,
-          transport: "streamable-http",
-          endpoint: "https://r7ai.xyz/orbit/mcp",
-          limits: { maxBatchSize: MAX_MCP_BATCH, maxConcurrency: MAX_MCP_CONCURRENCY },
-          tools: MCP_TOOLS.map((t) => ({ name: t.name, description: t.description })),
-        });
+      if (isRead) {
+        return sendJson(
+          res,
+          200,
+          {
+            name: "flint-orbit-mcp",
+            version: APP_VERSION,
+            protocolVersion: MCP_PROTOCOL_VERSION,
+            transport: "streamable-http",
+            endpoint: "https://r7ai.xyz/orbit/mcp",
+            limits: { maxBatchSize: MAX_MCP_BATCH, maxConcurrency: MAX_MCP_CONCURRENCY },
+            tools: MCP_TOOLS.map((t) => ({ name: t.name, description: t.description })),
+          },
+          {},
+          { headOnly }
+        );
       }
       if (req.method === "POST") {
         const msg = await readJsonBody(req, 32 * 1024);
@@ -2097,11 +2130,17 @@ async function handleRequest(req, res) {
       }
     }
 
-    sendJson(res, 404, { error: "Not found", route });
+    sendJson(res, 404, { error: "Not found", route }, {}, { headOnly });
   } catch (err) {
     const status = err.status || 500;
     console.error(`[${new Date().toISOString()}] ${req.method} ${route} -> ${status}:`, err.message);
-    sendJson(res, status, { error: err.message || "Internal server error" });
+    sendJson(
+      res,
+      status,
+      { error: err.message || "Internal server error" },
+      {},
+      { corsOrigin: isRestrictedPost ? ALLOWED_POST_ORIGIN : "*", headOnly }
+    );
   }
 }
 

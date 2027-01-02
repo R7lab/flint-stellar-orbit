@@ -107,12 +107,13 @@ async function main() {
       "upload",
       "--wasm",
       WASM_PATH,
-      "--source-account",
-      owner.secret(),
       "--network",
       "testnet",
     ],
-    { encoding: "utf8" }
+    {
+      encoding: "utf8",
+      env: { ...process.env, STELLAR_ACCOUNT: owner.secret() },
+    }
   );
   const wasmHash = extractLastLineToken(uploadOut);
   console.log(`      wasmHash : ${wasmHash}`);
@@ -125,12 +126,13 @@ async function main() {
       "deploy",
       "--wasm-hash",
       wasmHash,
-      "--source-account",
-      owner.secret(),
       "--network",
       "testnet",
     ],
-    { encoding: "utf8" }
+    {
+      encoding: "utf8",
+      env: { ...process.env, STELLAR_ACCOUNT: owner.secret() },
+    }
   );
   const vaultContractId = extractLastLineToken(deployMainOut);
   console.log(`      vaultId  : ${vaultContractId}`);
@@ -214,12 +216,13 @@ async function main() {
       "deploy",
       "--wasm-hash",
       wasmHash,
-      "--source-account",
-      owner.secret(),
       "--network",
       "testnet",
     ],
-    { encoding: "utf8" }
+    {
+      encoding: "utf8",
+      env: { ...process.env, STELLAR_ACCOUNT: owner.secret() },
+    }
   );
   const pqVaultId = extractLastLineToken(deployPqOut);
   console.log(`      pqVaultId: ${pqVaultId}`);

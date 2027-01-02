@@ -52,12 +52,13 @@ async function main() {
         "deploy",
         "--wasm-hash",
         deployment.wasmHash,
-        "--source-account",
-        owner.secret(),
         "--network",
         "testnet",
       ],
-      { encoding: "utf8" }
+      {
+        encoding: "utf8",
+        env: { ...process.env, STELLAR_ACCOUNT: owner.secret() },
+      }
     ).trim();
     vaultId = deployOut.split(/\s+/).pop()!;
     console.log(`[demo] Deployed ephemeral vault: ${vaultId}`);

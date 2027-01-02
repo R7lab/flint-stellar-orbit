@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>TRY TO ROB FLINT — Stellar Protocol 30 &amp; Post-Quantum ML-DSA-44 Arena</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23101622' stroke='%23ff3b57' stroke-width='2.4'%3E%3Cpath d='M12 2L4 5v6c0 5.5 3.4 9.7 8 11 4.6-1.3 8-5.5 8-11V5l-8-3z'/%3E%3Cpath d='M9 12l2 2 4-4' fill='none'/%3E%3C/svg%3E" />
 <meta name="description" content="Live red-team attack arena protecting an autonomous AI agent with Stellar Protocol 30 Soroban caps, x402 escrow settlement, and NIST FIPS 204 ML-DSA-44 (CAP-0087) post-quantum kill-switch." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://r7ai.xyz/orbit/" />
@@ -28,7 +29,8 @@
     --muted: #c2cfe2;
     --dim: #a0b3ce;
     --crimson: #ff3b57;
-    --crimson-hover: #ff516a;
+    --crimson-btn: #c81e3b;
+    --crimson-hover: #b81835;
     --crimson-soft: rgba(255, 59, 87, 0.14);
     --emerald: #23e6b0;
     --emerald-soft: rgba(35, 230, 176, 0.12);
@@ -176,12 +178,12 @@
   .btn-primary {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     height: 44px; padding: 0 20px; border-radius: var(--radius-md);
-    background: var(--crimson); color: #ffffff; border: 1px solid rgba(255,140,158,0.4);
+    background: var(--crimson-btn); color: #ffffff; border: 1px solid rgba(255,140,158,0.45);
     font-size: 14.5px; font-weight: 800; letter-spacing: 0.01em; cursor: pointer;
-    box-shadow: 0 4px 20px rgba(255,59,87,0.34);
+    box-shadow: 0 4px 20px rgba(200,30,59,0.38);
     transition: background .15s, transform .1s, box-shadow .15s;
   }
-  .btn-primary:hover { background: var(--crimson-hover); box-shadow: 0 6px 26px rgba(255,59,87,0.45); }
+  .btn-primary:hover { background: var(--crimson-hover); box-shadow: 0 6px 26px rgba(184,24,53,0.48); }
   .btn-primary:active { transform: translateY(1px); }
 
   .btn-secondary {
@@ -426,16 +428,17 @@
   .term-lines .t-dim { color: var(--dim); }
 
   .shield-slam {
-    display: none; position: absolute; inset: 0; padding: 15px;
-    background: rgba(14, 5, 9, 0.96); border: 2px solid var(--crimson); border-radius: var(--radius-md);
+    display: none; position: absolute; inset: 0; padding: 15px; z-index: 4;
+    background: rgba(11, 4, 8, 0.99); backdrop-filter: blur(10px);
+    border: 2px solid var(--crimson); border-radius: var(--radius-md);
     flex-direction: column; justify-content: center; gap: 9px;
     animation: slamIn 0.2s cubic-bezier(.16,1,.3,1);
-    box-shadow: inset 0 0 56px rgba(255,59,87,0.25);
+    box-shadow: inset 0 0 56px rgba(255,59,87,0.22);
   }
   .shield-slam.show { display: flex; }
   .shield-slam.allowed {
-    background: rgba(5, 18, 13, 0.96); border-color: var(--emerald);
-    box-shadow: inset 0 0 46px rgba(35,230,176,0.2);
+    background: rgba(4, 15, 11, 0.99); border-color: var(--emerald);
+    box-shadow: inset 0 0 46px rgba(35,230,176,0.18);
   }
   @keyframes slamIn {
     0% { opacity: 0; transform: scale(1.06); }
@@ -532,7 +535,38 @@
     background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius-md);
     padding: 14px 16px; margin-bottom: 12px;
   }
-  .chart-note { font-size: 12px; color: var(--dim); margin-top: 6px; }
+  .bchart-legend {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px 16px; padding-bottom: 10px; margin-bottom: 4px; border-bottom: 1px solid var(--line);
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+  }
+  .bchart-keys { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  .bchart-key { display: inline-flex; align-items: center; gap: 7px; }
+  .bchart-swatch { width: 12px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  .bchart-row {
+    display: grid; grid-template-columns: 150px minmax(0, 1fr) 64px; gap: 10px 14px;
+    align-items: center; padding: 10px 0; border-bottom: 1px solid #1e2a3d;
+  }
+  .bchart-row:last-child { border-bottom: none; padding-bottom: 2px; }
+  .bchart-label { font-size: 13px; font-weight: 700; color: #e2ebf8; line-height: 1.25; }
+  .bchart-bars { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .bchart-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .bchart-track { flex: 1; min-width: 40px; height: 12px; background: rgba(255,255,255,0.04); border-radius: 2px; overflow: hidden; }
+  .bchart-fill { height: 100%; border-radius: 2px; min-width: 4px; }
+  .bchart-fill.ed { background: #48c7ff; }
+  .bchart-fill.pq { background: #ffbc45; }
+  .bchart-val { font-family: var(--mono); font-size: 12px; font-weight: 700; white-space: nowrap; min-width: 82px; text-align: right; }
+  .bchart-val.ed { color: #7ad8ff; }
+  .bchart-val.pq { color: #ffd27d; }
+  .bchart-ratio { font-family: var(--mono); font-size: 14.5px; font-weight: 800; color: var(--txt); text-align: right; white-space: nowrap; }
+  @media (max-width: 640px) {
+    .bchart-row { grid-template-columns: 1fr auto; gap: 6px 10px; }
+    .bchart-label { grid-column: 1; }
+    .bchart-ratio { grid-column: 2; grid-row: 1; font-size: 13.5px; }
+    .bchart-bars { grid-column: 1 / -1; }
+    .bchart-val { min-width: 74px; font-size: 11.5px; }
+  }
+  .chart-note { font-size: 12px; color: var(--dim); margin-top: 8px; }
   .table-hint { display: none; font-family: var(--mono); font-size: 11.5px; color: var(--dim); margin-bottom: 6px; }
   @media (max-width: 780px) { .table-hint { display: block; } }
 
@@ -551,7 +585,10 @@
     padding: 11px 14px; cursor: pointer; font-family: var(--mono); font-size: 12.5px; font-weight: 700;
     color: var(--emerald); list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px;
   }
-  .suite-cats { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 14px 12px; }
+  details.suite-details summary::-webkit-details-marker { display: none; }
+  #suiteToggleLabel { white-space: nowrap; flex-shrink: 0; font-size: 11.5px; color: var(--cyan); }
+  .suite-cats { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 14px 10px; }
+  .suite-raw-note { padding: 0 14px 12px; font-family: var(--mono); font-size: 11.5px; color: var(--dim); }
   .cat-pill {
     font-family: var(--mono); font-size: 11.5px; padding: 4px 9px; border-radius: var(--radius-sm);
     border: 1px solid rgba(35,230,176,0.38); color: var(--emerald); background: var(--emerald-soft);
@@ -570,14 +607,19 @@
   .copy-btn:hover { background: rgba(72,199,255,0.22); }
   .feed-list { display: flex; flex-direction: column; gap: 7px; max-height: 310px; overflow-y: auto; }
   .feed-item {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: nowrap;
     padding: 9px 11px; border-radius: var(--radius-sm);
     background: var(--bg-2); border: 1px solid var(--line); font-family: var(--mono); font-size: 12px;
   }
+  .feed-item > div { min-width: 0; flex: 1; }
+  .feed-item > .pill { flex-shrink: 0; font-size: 10.5px; padding: 3px 8px; }
   .feed-item.atk { border-left: 3px solid var(--crimson); }
   .feed-item.x402 { border-left: 3px solid var(--emerald); }
-  .feed-item .f-main { color: var(--txt); }
-  .feed-item .f-sub { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  .feed-item .f-main { color: var(--txt); overflow-wrap: anywhere; }
+  .feed-item .f-sub { color: var(--muted); font-size: 11.5px; margin-top: 2px; overflow-wrap: anywhere; }
+  @media (max-width: 520px) {
+    .feed-item { flex-wrap: wrap; gap: 6px; }
+  }
 
   /* Footer */
   .footer {
@@ -605,7 +647,7 @@
   }
   .modal-title { font-size: 14px; font-weight: 800; color: var(--txt); display: inline-flex; align-items: center; gap: 8px; }
   .modal-close {
-    font-family: var(--mono); font-size: 13px; font-weight: 700;
+    font-family: var(--mono); font-size: 13px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
     padding: 5px 10px; border-radius: var(--radius-sm);
     background: var(--card-2); color: var(--txt); border: 1px solid var(--line-strong); cursor: pointer;
   }
@@ -628,7 +670,8 @@
     .stat { padding: 10px 12px; }
     .stat-val { font-size: 22px; }
     .policy-grid { grid-template-columns: 1fr 1fr; }
-    .cta-x402 { width: 100%; }
+    .cta-x402 { width: 100%; font-size: 13.5px; padding: 10px 12px; }
+    .esc-hint { display: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -697,7 +740,7 @@
       </div>
 
       <button class="hero-visual" id="heroVisualCard" type="button" aria-label="Play 15-second Flint Orbit launch trailer">
-        <img src="vault-hero.png" alt="Flint Orbit post-quantum ML-DSA-44 Soroban agent vault deflecting attack shards" width="760" height="460" />
+        <img src="/orbit/vault-hero.png" alt="Flint Orbit post-quantum ML-DSA-44 Soroban agent vault deflecting attack shards" width="760" height="460" />
         <div class="hv-scrim"></div>
         <div class="hv-top">
           <span class="hv-chip"><span class="dot"></span>VAULT ARMED · PQ GUARD</span>
@@ -731,7 +774,7 @@
       <div class="stat s-ok">
         <div class="stat-label"><span data-i18n="statSuite">Published Audit Suite</span><span>✓</span></div>
         <div class="stat-val" id="statSuite">51/51</div>
-        <div class="stat-foot" id="statSuiteFoot"><a href="#benchmark" id="jumpSuiteLink" data-i18n="statSuiteFoot">View all 51 proofs ↓</a></div>
+        <div class="stat-foot" id="statSuiteFoot"><a href="#benchmark" id="jumpSuiteLink" data-i18n="statSuiteFoot">View 10 categories (51/51) ↓</a></div>
       </div>
       <div class="stat s-info">
         <div class="stat-label"><span data-i18n="statVault">Testnet Vault Balance</span><span>●</span></div>
@@ -891,7 +934,7 @@
           </select>
         </div>
         <button class="cta-x402" id="runX402Btn" type="button" data-i18n="x402Btn">
-          ⚡ Run x402 Payment Demo (0.05 Test XLM) →
+          ⚡ Run x402 Demo (0.05 Test XLM) <span class="nowrap">→</span>
         </button>
         <span class="pill" data-i18n="x402Limit">Allowlisted hosts · 1 tx / 25s global</span>
       </div>
@@ -950,19 +993,19 @@
       <div class="bench-callout">
         <div class="bc-card">
           <div class="bc-val" id="bcFee">1.76×</div>
-          <div class="bc-lbl">Measured on-chain fee ratio (14,610 vs 8,291 str)</div>
+          <div class="bc-lbl" data-i18n="bcFeeLbl">Fee ratio (14,610 vs 8,291 stroops)</div>
         </div>
         <div class="bc-card">
           <div class="bc-val cyan" id="bcCpu">2.94×</div>
-          <div class="bc-lbl">Soroban CPU instructions (2.70M vs 919K)</div>
+          <div class="bc-lbl" data-i18n="bcCpuLbl">Soroban CPU instructions (2.70M vs 919K)</div>
         </div>
         <div class="bc-card">
           <div class="bc-val emerald" id="bcMem">1.04×</div>
-          <div class="bc-lbl">VM memory overhead (1,323 KB vs 1,271 KB)</div>
+          <div class="bc-lbl" data-i18n="bcMemLbl">VM memory overhead (1,323 KB vs 1,271 KB)</div>
         </div>
         <div class="bc-card">
           <div class="bc-val" id="bcPairs">n = 5 pairs</div>
-          <div class="bc-lbl">10 confirmed Protocol 30 Testnet transactions</div>
+          <div class="bc-lbl" data-i18n="bcPairsLbl">10 confirmed Protocol 30 Testnet transactions</div>
         </div>
       </div>
 
@@ -970,22 +1013,22 @@
         <div id="benchChart">
           <div style="font-family:var(--mono);font-size:12px;color:var(--muted);">Loading empirical Protocol 30 benchmark...</div>
         </div>
-        <div class="chart-note">Each row is independently scaled to its maximum value for readability. Ratios compare ML-DSA-44 <code>pq_revoke()</code> against classical Ed25519 <code>revoke()</code> on Stellar Testnet.</div>
+        <div class="chart-note" data-i18n="chartNote">Each row is independently scaled to its maximum value for readability. Ratios compare ML-DSA-44 <code>pq_revoke()</code> against classical Ed25519 <code>revoke()</code> on Stellar Testnet.</div>
       </div>
 
-      <div class="table-hint">← Swipe table horizontally to inspect all columns &amp; on-chain proof links →</div>
+      <div class="table-hint" data-i18n="tableHint">← Swipe table horizontally to inspect all columns &amp; on-chain proof links →</div>
       <div class="table-scroll">
         <table class="bench-table">
           <thead>
             <tr>
-              <th>Operation</th>
-              <th>Crypto</th>
-              <th>CPU Insns</th>
-              <th>Memory Bytes</th>
-              <th>Fee (Stroops / XLM)</th>
-              <th>Host Time</th>
-              <th>Envelope</th>
-              <th>On-Chain Proof</th>
+              <th data-i18n="thOp">Operation</th>
+              <th data-i18n="thCrypto">Crypto</th>
+              <th data-i18n="thCpu">CPU Insns</th>
+              <th data-i18n="thMem">Memory Bytes</th>
+              <th data-i18n="thFee">Fee (Stroops / XLM)</th>
+              <th data-i18n="thTime">Host Time</th>
+              <th data-i18n="thEnv">Envelope</th>
+              <th data-i18n="thProof">On-Chain Proof</th>
             </tr>
           </thead>
           <tbody id="benchBody">
@@ -996,9 +1039,10 @@
       <details class="suite-details" id="suiteDetails">
         <summary>
           <span id="suiteSummary">Adversarial Attack Suite — Loading artifact…</span>
-          <span>EXPAND ▾</span>
+          <span id="suiteToggleLabel">EXPAND ▾</span>
         </summary>
         <div class="suite-cats" id="suiteCats"></div>
+        <div class="suite-raw-note" id="suiteRawNote">Inspect every individual test case (error codes &amp; latencies): <a href="/orbit/api/benchmark" target="_blank" rel="noopener">/api/benchmark JSON ↗</a> · <a href="https://github.com/R7lab/flint-stellar-orbit/blob/main/deployments/benchmark.json" target="_blank" rel="noopener">GitHub benchmark.json ↗</a></div>
       </details>
       <div id="multiRunBox" style="margin-top:11px;font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.5;"></div>
     </div>
@@ -1072,14 +1116,14 @@
         <span class="dot"></span>
         <span>Flint Orbit v2.2.2 — 15s Protocol 30 Launch Trailer</span>
       </div>
-      <button class="modal-close" id="trailerCloseBtn" type="button" aria-label="Close video modal">ESC / CLOSE ×</button>
+      <button class="modal-close" id="trailerCloseBtn" type="button" aria-label="Close video modal"><span class="esc-hint">ESC / </span>CLOSE ×</button>
     </div>
     <div class="modal-video-wrap">
-      <video id="trailerVideo" controls playsinline preload="none" poster="og.png"></video>
+      <video id="trailerVideo" controls playsinline preload="none"></video>
     </div>
     <div class="modal-foot">
       <span>Live Soroban Protocol 30 Caps · CAP-0087 ML-DSA-44 Kill-Switch · 2-Tx x402 Escrow</span>
-      <a href="flint-orbit-launch-15s.mp4" target="_blank" rel="noopener">Open raw MP4 ↗</a>
+      <a href="/orbit/flint-orbit-launch-15s.mp4" target="_blank" rel="noopener">Open raw MP4 ↗</a>
     </div>
   </div>
 </div>
@@ -1105,7 +1149,7 @@
       statBlocked: "Live Arena Rejects",
       statBlockedFoot: "Live RPC · 0 bypasses",
       statSuite: "Published Audit Suite",
-      statSuiteFoot: "View all 51 proofs ↓",
+      statSuiteFoot: "View 10 categories (51/51) ↓",
       statVault: "Testnet Vault Balance",
       arenaTitle: "Red-Team Attack Arena",
       arenaDesc: "Every click fires a real Soroban Testnet simulateTransaction (read-only simulation · 0 XLM moved).",
@@ -1126,7 +1170,7 @@
       x402Title: "x402 Escrow Payment Demo",
       x402Desc: "Executes a genuine 2-tx HTTP 402 flow against Flint's live TLS PQC probe, settled with Testnet XLM: HTTP 402 challenge → <code style=\"color:var(--txt);\">can_spend</code> → escrow lock → on-chain verification → proof retry (200 OK) → release.",
       hostLabel: "Target Host:",
-      x402Btn: "⚡ Run x402 Payment Demo (0.05 Test XLM) →",
+      x402Btn: "⚡ Run x402 Demo (0.05 Test XLM) <span class=\"nowrap\">→</span>",
       x402Limit: "Allowlisted hosts · 1 tx / 25s global",
       st1: "HTTP 402 Challenge",
       st2: "can_spend Preflight",
@@ -1135,9 +1179,25 @@
       st5: "Proof Retry → 200",
       st6: "Release & Settle",
       benchTitle: "CAP-0087 Benchmark: ML-DSA-44 vs Ed25519",
+      bcFeeLbl: "Fee ratio (14,610 vs 8,291 stroops)",
+      bcCpuLbl: "Soroban CPU instructions (2.70M vs 919K)",
+      bcMemLbl: "VM memory overhead (1,323 KB vs 1,271 KB)",
+      bcPairsLbl: "10 confirmed Protocol 30 Testnet transactions",
+      chartNote: "Each row is independently scaled to its maximum value for readability. Ratios compare ML-DSA-44 <code>pq_revoke()</code> against classical Ed25519 <code>revoke()</code> on Stellar Testnet.",
+      tableHint: "← Swipe table horizontally to inspect all columns & on-chain proof links →",
+      thOp: "Operation",
+      thCrypto: "Crypto",
+      thCpu: "CPU Insns",
+      thMem: "Memory Bytes",
+      thFee: "Fee (Stroops / XLM)",
+      thTime: "Host Time",
+      thEnv: "Envelope",
+      thProof: "On-Chain Proof",
       mcpTitle: "Live MCP Server",
       copyMcp: "Copy MCP Config",
       feedTitle: "Live Attack & Settlement Feed",
+      expand: "EXPAND ▾",
+      collapse: "COLLAPSE ▴",
     },
     zh: {
       toggle: "EN",
@@ -1157,7 +1217,7 @@
       statBlocked: "精准预期拦截",
       statBlockedFoot: "0 异常放行 · 实时测试网 RPC",
       statSuite: "对抗测试集",
-      statSuiteFoot: "查看 51/51 实测基准证明 ↓",
+      statSuiteFoot: "查看 10 类用例 (51/51) ↓",
       statVault: "测试网金库余额",
       arenaTitle: "红队攻防竞技场",
       arenaDesc: "每次点击均触发真实 Soroban 测试网 simulateTransaction（只读模拟 · 零资金转移）。",
@@ -1178,7 +1238,7 @@
       x402Title: "x402 托管支付实测",
       x402Desc: "使用测试网 XLM 真实调用 Flint 生产级 TLS PQC 探针：HTTP 402 质询 → <code style=\"color:var(--txt);\">can_spend</code> 预检 → 托管锁仓 → 链上校验 → 携带证明重试 200 → 释放结算。",
       hostLabel: "目标域名:",
-      x402Btn: "⚡ 运行 x402 支付实测 (0.05 测试 XLM) →",
+      x402Btn: "⚡ 运行 x402 实测 (0.05 测试 XLM) <span class=\"nowrap\">→</span>",
       x402Limit: "白名单域名 · 全局 25 秒冷却",
       st1: "HTTP 402 质询",
       st2: "can_spend 预检",
@@ -1187,21 +1247,50 @@
       st5: "携带证明重试 200",
       st6: "释放托管并结算",
       benchTitle: "CAP-0087 实测基准：ML-DSA-44 对比 Ed25519",
+      bcFeeLbl: "实测费率倍率 (14,610 对比 8,291 stroops)",
+      bcCpuLbl: "Soroban CPU 指令数 (2.70M 对比 919K)",
+      bcMemLbl: "虚拟机内存开销 (1,323 KB 对比 1,271 KB)",
+      bcPairsLbl: "10 笔已确认 Protocol 30 测试网交易",
+      chartNote: "每行按自身最大值独立缩放以便对比；倍率表示 ML-DSA-44 <code>pq_revoke()</code> 相对 Ed25519 <code>revoke()</code> 的实测比值。",
+      tableHint: "← 左右滑动表格查看全部列与链上交易链接 →",
+      thOp: "合约操作",
+      thCrypto: "密码算法",
+      thCpu: "CPU 指令",
+      thMem: "内存字节",
+      thFee: "费用 (Stroops / XLM)",
+      thTime: "执行耗时",
+      thEnv: "交易包大小",
+      thProof: "链上存证",
       mcpTitle: "实时 MCP 服务器",
       copyMcp: "复制 MCP 配置",
       feedTitle: "实时攻击与结算动态",
+      expand: "展开 ▾",
+      collapse: "收起 ▴",
     }
   };
 
   let lang = "en";
+  let lastStatusData = null;
+  let lastBenchData = null;
+
+  function syncSuiteToggleLabel() {
+    const det = document.getElementById("suiteDetails");
+    const lbl = document.getElementById("suiteToggleLabel");
+    if (det && lbl) lbl.textContent = det.open ? I18N[lang].collapse : I18N[lang].expand;
+  }
+
   const applyLang = (next) => {
     lang = next;
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
     const dict = I18N[lang];
     document.getElementById("langToggle").textContent = dict.toggle;
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const k = el.getAttribute("data-i18n");
       if (dict[k]) el.innerHTML = dict[k];
     });
+    syncSuiteToggleLabel();
+    if (lastBenchData) renderBenchmarkView(lastBenchData);
+    if (lastStatusData) renderStatusView(lastStatusData);
   };
   document.getElementById("langToggle").addEventListener("click", () => applyLang(lang === "en" ? "zh" : "en"));
 
@@ -1222,6 +1311,7 @@
 
   function openTrailerModal() {
     if (!trailerLoaded) {
+      trailerVideo.poster = `${API_BASE}/og.png`;
       trailerVideo.src = `${API_BASE}/flint-orbit-launch-15s.mp4`;
       trailerLoaded = true;
     }
@@ -1250,8 +1340,17 @@
   // Jump from 51/51 KPI card to Adversarial Suite details
   document.getElementById("jumpSuiteLink").addEventListener("click", () => {
     const det = document.getElementById("suiteDetails");
-    if (det) det.open = true;
+    if (det) {
+      det.open = true;
+      syncSuiteToggleLabel();
+    }
   });
+  document.getElementById("suiteDetails").addEventListener("toggle", syncSuiteToggleLabel);
+
+  function fmtTs(iso) {
+    if (!iso || iso.length < 19) return "";
+    return `${iso.slice(0, 10)} ${iso.slice(11, 19)}Z`;
+  }
 
   function renderFeed(events) {
     const el = document.getElementById("feedList");
@@ -1260,7 +1359,7 @@
       return;
     }
     el.innerHTML = events.map((ev) => {
-      const t = ev.timestamp ? ev.timestamp.slice(11, 19) + "Z" : "";
+      const t = fmtTs(ev.timestamp);
       if (ev.kind === "x402") {
         return `<div class="feed-item x402">
           <div>
@@ -1272,11 +1371,11 @@
       }
       const outcome = ev.outcome || (ev.blocked ? "expected_reject" : "infra_error");
       const badgeMap = {
-        expected_reject: { label: "EXPECTED REJECT", icon: "✓", color: "var(--emerald)", border: "rgba(35,230,176,.42)" },
-        unexpected_reject: { label: "UNEXPECTED ERR", icon: "!", color: "var(--amber)", border: "rgba(255,188,69,.42)" },
-        unexpected_pass: { label: "UNEXPECTED PASS", icon: "×", color: "var(--crimson)", border: "rgba(255,59,87,.8)" },
-        infra_error: { label: "INFRA ERROR", icon: "⚡", color: "var(--muted)", border: "var(--line-strong)" },
-        expected_allow: { label: "SIM IN POLICY", icon: "i", color: "var(--cyan)", border: "rgba(72,199,255,.42)" },
+        expected_reject: { label: lang === "zh" ? "预期拦截" : "EXPECTED REJECT", icon: "✓", color: "var(--emerald)", border: "rgba(35,230,176,.42)" },
+        unexpected_reject: { label: lang === "zh" ? "异常拒绝" : "UNEXPECTED ERR", icon: "!", color: "var(--amber)", border: "rgba(255,188,69,.42)" },
+        unexpected_pass: { label: lang === "zh" ? "异常放行" : "UNEXPECTED PASS", icon: "×", color: "var(--crimson)", border: "rgba(255,59,87,.8)" },
+        infra_error: { label: lang === "zh" ? "网络错误" : "INFRA ERROR", icon: "⚡", color: "var(--muted)", border: "var(--line-strong)" },
+        expected_allow: { label: lang === "zh" ? "限额内模拟" : "SIM IN POLICY", icon: "i", color: "var(--cyan)", border: "rgba(72,199,255,.42)" },
       };
       const bm = badgeMap[outcome] || badgeMap.infra_error;
       return `<div class="feed-item atk">
@@ -1289,101 +1388,186 @@
     }).join("");
   }
 
+  function renderStatusView(d) {
+    document.getElementById("navLedger").textContent = lang === "zh"
+      ? `Protocol ${d.protocolVersion} · 区块 #${fmtNum(d.ledgerSequence)}`
+      : `Protocol ${d.protocolVersion} · Ledger #${fmtNum(d.ledgerSequence)}`;
+    document.getElementById("navLedgerMobile").textContent = `Testnet P${d.protocolVersion} · #${fmtNum(d.ledgerSequence)}`;
+    document.getElementById("navContractLink").href = d.vault.explorerUrl;
+    document.getElementById("heroProofLink").href = d.vault.explorerUrl;
+
+    document.getElementById("statStolen").textContent = d.counters.xlmStolen === "N/A" ? "N/A" : `${d.counters.xlmStolen} XLM`;
+    if (d.counters.balanceProof?.verified) {
+      document.getElementById("statStolenFoot").textContent = lang === "zh" ? "实时金库 · 账本核验完整" : "Live vault · balance intact";
+    } else {
+      document.getElementById("statStolenFoot").textContent = lang === "zh" ? "等待基线核验" : "Baseline check pending";
+    }
+
+    document.getElementById("statBlocked").textContent = fmtNum(d.counters.attacksExpectedReject ?? d.counters.attacksBlocked);
+    document.getElementById("statBlockedFoot").textContent = lang === "zh"
+      ? `实时 RPC · ${fmtNum(d.counters.attacksUnexpectedPass || 0)} 异常放行`
+      : `Live RPC · ${fmtNum(d.counters.attacksUnexpectedPass || 0)} bypasses`;
+
+    document.getElementById("statVault").textContent = `${Number(d.vault.balanceTotalXlm).toFixed(2)} XLM`;
+    document.getElementById("statVaultFoot").innerHTML = lang === "zh"
+      ? `<span class="nowrap">${esc(d.vault.perTxCapXlm)} XLM/笔</span> · <span class="nowrap">${d.vault.hasPqGuard ? "PQ 已布防" : "无 PQ"}</span>`
+      : `<span class="nowrap">${esc(d.vault.perTxCapXlm)} XLM/tx</span> · <span class="nowrap">${d.vault.hasPqGuard ? "PQ armed" : "No PQ"}</span>`;
+
+    document.getElementById("polPerTxVal").textContent = `${d.vault.perTxCapXlm} XLM`;
+    document.getElementById("polDailyVal").textContent = `${d.vault.dailyCapXlm} XLM`;
+    document.getElementById("polStatusVal").textContent = d.vault.revoked
+      ? (lang === "zh" ? "● 已熔断" : "● REVOKED")
+      : (lang === "zh" ? "● 运行中 · 已布防" : "● ACTIVE · ARMED");
+
+    document.getElementById("statSuite").textContent = d.counters.suiteScore || "N/A";
+    const jump = document.getElementById("jumpSuiteLink");
+    if (jump) {
+      jump.textContent = d.counters.suiteAvailable
+        ? (lang === "zh" ? `查看 10 类用例 (${d.counters.suiteScore}) ↓` : `View 10 categories (${d.counters.suiteScore}) ↓`)
+        : (lang === "zh" ? "测试集暂不可用" : "Suite artifact unavailable");
+    }
+    renderFeed(d.recentEvents);
+    document.getElementById("feedMeta").textContent = lang === "zh"
+      ? `同步区块 #${fmtNum(d.ledgerSequence)}`
+      : `Synced ledger #${fmtNum(d.ledgerSequence)}`;
+
+    const fp = document.getElementById("footerProofs");
+    const items = [
+      `<a href="${esc(d.vault.explorerUrl)}" target="_blank" rel="noopener">Arena Vault (${esc(d.vault.contractId.slice(0,8))}…) ↗</a>`,
+    ];
+    if (d.historicalProofs?.originalMainVault) {
+      items.push(`<a href="https://stellar.expert/explorer/testnet/contract/${esc(d.historicalProofs.originalMainVault)}" target="_blank" rel="noopener">Original Vault (${esc(d.historicalProofs.originalMainVault.slice(0,8))}…) ↗</a>`);
+    }
+    if (d.historicalProofs?.originalPqRevokeTx) {
+      items.push(`<a href="https://stellar.expert/explorer/testnet/tx/${esc(d.historicalProofs.originalPqRevokeTx)}" target="_blank" rel="noopener">CAP-0087 Revoke Proof ↗</a>`);
+    }
+    items.push(`<a href="https://github.com/R7lab/flint-stellar-orbit" target="_blank" rel="noopener">GitHub Repo ↗</a>`);
+    items.push(`<a href="https://r7ai.xyz/flint/" target="_blank" rel="noopener">Flint Home ↗</a>`);
+    items.push(`<a href="https://pqc.r7ai.xyz" target="_blank" rel="noopener">PQC Radar ↗</a>`);
+    fp.innerHTML = items.join("");
+  }
+
   async function refreshStatus(attempt = 0) {
     try {
       const res = await fetch(`${API_BASE}/api/status`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const d = await res.json();
-      document.getElementById("navLedger").textContent = `Protocol ${d.protocolVersion} · Ledger #${fmtNum(d.ledgerSequence)}`;
-      document.getElementById("navLedgerMobile").textContent = `Testnet P${d.protocolVersion} · #${fmtNum(d.ledgerSequence)}`;
-      document.getElementById("navContractLink").href = d.vault.explorerUrl;
-      document.getElementById("heroProofLink").href = d.vault.explorerUrl;
-
-      document.getElementById("statStolen").textContent = d.counters.xlmStolen === "N/A" ? "N/A" : `${d.counters.xlmStolen} XLM`;
-      if (d.counters.balanceProof?.verified) {
-        document.getElementById("statStolenFoot").textContent = "Live vault · balance intact";
-      } else {
-        document.getElementById("statStolenFoot").textContent = "Baseline check pending";
-      }
-
-      document.getElementById("statBlocked").textContent = fmtNum(d.counters.attacksExpectedReject ?? d.counters.attacksBlocked);
-      document.getElementById("statBlockedFoot").textContent = `Live RPC · ${fmtNum(d.counters.attacksUnexpectedPass || 0)} bypasses`;
-
-      document.getElementById("statVault").textContent = `${Number(d.vault.balanceTotalXlm).toFixed(2)} XLM`;
-      document.getElementById("statVaultFoot").innerHTML = `<span class="nowrap">${esc(d.vault.perTxCapXlm)} XLM/tx</span> · <span class="nowrap">${d.vault.hasPqGuard ? "PQ armed" : "No PQ"}</span>`;
-
-      document.getElementById("polPerTxVal").textContent = `${d.vault.perTxCapXlm} XLM`;
-      document.getElementById("polDailyVal").textContent = `${d.vault.dailyCapXlm} XLM`;
-      document.getElementById("polStatusVal").textContent = d.vault.revoked ? "● REVOKED" : "● ACTIVE · ARMED";
-
-      document.getElementById("statSuite").textContent = d.counters.suiteScore || "N/A";
-      const jump = document.getElementById("jumpSuiteLink");
-      if (jump) {
-        jump.textContent = d.counters.suiteAvailable ? `View all ${String(d.counters.suiteScore).split("/")[0]} proofs ↓` : "Suite artifact unavailable";
-      }
-      renderFeed(d.recentEvents);
-      document.getElementById("feedMeta").textContent = `Synced ledger #${fmtNum(d.ledgerSequence)}`;
-
-      const fp = document.getElementById("footerProofs");
-      const items = [
-        `<a href="${esc(d.vault.explorerUrl)}" target="_blank" rel="noopener">Arena Vault (${esc(d.vault.contractId.slice(0,8))}…) ↗</a>`,
-      ];
-      if (d.historicalProofs?.originalMainVault) {
-        items.push(`<a href="https://stellar.expert/explorer/testnet/contract/${esc(d.historicalProofs.originalMainVault)}" target="_blank" rel="noopener">Original Vault (${esc(d.historicalProofs.originalMainVault.slice(0,8))}…) ↗</a>`);
-      }
-      if (d.historicalProofs?.originalPqRevokeTx) {
-        items.push(`<a href="https://stellar.expert/explorer/testnet/tx/${esc(d.historicalProofs.originalPqRevokeTx)}" target="_blank" rel="noopener">CAP-0087 Revoke Proof ↗</a>`);
-      }
-      items.push(`<a href="https://github.com/R7lab/flint-stellar-orbit" target="_blank" rel="noopener">GitHub Repo ↗</a>`);
-      items.push(`<a href="https://r7ai.xyz/flint/" target="_blank" rel="noopener">Flint Home ↗</a>`);
-      fp.innerHTML = items.join("");
+      lastStatusData = d;
+      renderStatusView(d);
     } catch (e) {
-      document.getElementById("feedMeta").textContent = "RPC reconnecting…";
+      document.getElementById("feedMeta").textContent = lang === "zh" ? "RPC 重连中…" : "RPC reconnecting…";
       if (attempt < 2) {
         setTimeout(() => refreshStatus(attempt + 1), attempt === 0 ? 900 : 2200);
       }
     }
   }
 
-  // Inline SVG comparison chart (high-contrast, wider layout, larger type)
-  function renderBenchmarkSvg(b) {
+  // Responsive HTML/CSS bar chart (razor-sharp on both 390px mobile and 1440px desktop)
+  function renderBenchmarkChart(b) {
     const ed = b.operations.revoke_ed25519 || {};
     const pq = b.operations.pq_revoke_ml_dsa_44 || {};
     const cmp = b.comparison.ed25519VsMlDsa44 || {};
+    const zh = lang === "zh";
     const metrics = [
-      { label: "Public Key Size", edVal: 32, pqVal: 1312, fmt: (v) => `${fmtNum(v)} B`, mult: `${cmp.pubkeySizeMultiplier}×` },
-      { label: "Signature Size", edVal: 64, pqVal: 2420, fmt: (v) => `${fmtNum(v)} B`, mult: `${cmp.signatureSizeMultiplier}×` },
-      { label: "CPU Instructions", edVal: ed.cpuInsns || 0, pqVal: pq.cpuInsns || 0, fmt: (v) => fmtNum(v), mult: cmp.cpuMultiplier ? `${cmp.cpuMultiplier}×` : "—" },
-      { label: "Memory Bytes", edVal: ed.memBytes || 0, pqVal: pq.memBytes || 0, fmt: (v) => `${Math.round(v/1024)} KB`, mult: cmp.memMultiplier ? `${cmp.memMultiplier}×` : "—" },
-      { label: "On-Chain Fee", edVal: ed.feeChargedStroops || 0, pqVal: pq.feeChargedStroops || 0, fmt: (v) => `${fmtNum(v)} str`, mult: cmp.feeMultiplier ? `${cmp.feeMultiplier}×` : "—" },
+      { label: zh ? "公钥大小" : "Public Key Size", edVal: 32, pqVal: 1312, fmt: (v) => `${fmtNum(v)} B`, mult: `${cmp.pubkeySizeMultiplier}×` },
+      { label: zh ? "签名大小" : "Signature Size", edVal: 64, pqVal: 2420, fmt: (v) => `${fmtNum(v)} B`, mult: `${cmp.signatureSizeMultiplier}×` },
+      { label: zh ? "CPU 指令数" : "CPU Instructions", edVal: ed.cpuInsns || 0, pqVal: pq.cpuInsns || 0, fmt: (v) => fmtNum(v), mult: cmp.cpuMultiplier ? `${cmp.cpuMultiplier}×` : "—" },
+      { label: zh ? "内存字节" : "Memory Bytes", edVal: ed.memBytes || 0, pqVal: pq.memBytes || 0, fmt: (v) => `${fmtNum(Math.round(v/1024))} KB`, mult: cmp.memMultiplier ? `${cmp.memMultiplier}×` : "—" },
+      { label: zh ? "链上费用" : "On-Chain Fee", edVal: ed.feeChargedStroops || 0, pqVal: pq.feeChargedStroops || 0, fmt: (v) => `${fmtNum(v)} str`, mult: cmp.feeMultiplier ? `${cmp.feeMultiplier}×` : "—" },
     ];
 
-    const W = 880, rowH = 58, topPad = 36, H = topPad + metrics.length * rowH + 8;
-    const barX = 170, barMaxW = 515;
-    const rows = metrics.map((m, i) => {
-      const y = topPad + i * rowH;
+    const rows = metrics.map((m) => {
       const mx = Math.max(m.edVal, m.pqVal, 1);
-      const wEd = Math.max(6, Math.round((m.edVal / mx) * barMaxW));
-      const wPq = Math.max(6, Math.round((m.pqVal / mx) * barMaxW));
-      return `
-        <text x="6" y="${y + 22}" fill="#e2ebf8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="13.5" font-weight="700">${esc(m.label)}</text>
-        <rect x="${barX}" y="${y + 4}" width="${wEd}" height="14" fill="#48c7ff" rx="2"/>
-        <text x="${barX + wEd + 10}" y="${y + 15}" fill="#7ad8ff" font-family="ui-monospace,monospace" font-size="12" font-weight="700">${esc(m.fmt(m.edVal))}</text>
-        <rect x="${barX}" y="${y + 23}" width="${wPq}" height="14" fill="#ffbc45" rx="2"/>
-        <text x="${barX + wPq + 10}" y="${y + 34}" fill="#ffd27d" font-family="ui-monospace,monospace" font-size="12" font-weight="700">${esc(m.fmt(m.pqVal))}</text>
-        <text x="${W - 8}" y="${y + 25}" text-anchor="end" fill="#f3f6fc" font-family="ui-monospace,monospace" font-size="14.5" font-weight="800">${esc(m.mult)}</text>
-        <line x1="0" y1="${y + 48}" x2="${W}" y2="${y + 48}" stroke="#1e2a3d" stroke-width="1"/>
-      `;
+      const pEd = Math.max(2, Math.round((m.edVal / mx) * 1000) / 10);
+      const pPq = Math.max(2, Math.round((m.pqVal / mx) * 1000) / 10);
+      return `<div class="bchart-row" role="listitem">
+        <div class="bchart-label">${esc(m.label)}</div>
+        <div class="bchart-bars">
+          <div class="bchart-line">
+            <div class="bchart-track"><div class="bchart-fill ed" style="width:${pEd}%"></div></div>
+            <span class="bchart-val ed">${esc(m.fmt(m.edVal))}</span>
+          </div>
+          <div class="bchart-line">
+            <div class="bchart-track"><div class="bchart-fill pq" style="width:${pPq}%"></div></div>
+            <span class="bchart-val pq">${esc(m.fmt(m.pqVal))}</span>
+          </div>
+        </div>
+        <div class="bchart-ratio">${esc(m.mult)}</div>
+      </div>`;
     }).join("");
 
-    return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:350px;" role="img" aria-label="ML-DSA-44 vs Ed25519 benchmark">
-      <rect x="${barX}" y="8" width="13" height="11" fill="#48c7ff" rx="2"/>
-      <text x="${barX + 20}" y="18" fill="#7ad8ff" font-family="ui-monospace,monospace" font-size="12.5" font-weight="700">Ed25519 revoke()</text>
-      <rect x="${barX + 185}" y="8" width="13" height="11" fill="#ffbc45" rx="2"/>
-      <text x="${barX + 205}" y="18" fill="#ffd27d" font-family="ui-monospace,monospace" font-size="12.5" font-weight="700">ML-DSA-44 pq_revoke() [CAP-0087]</text>
-      <text x="${W - 8}" y="18" text-anchor="end" fill="#b8c6db" font-family="ui-monospace,monospace" font-size="11.5" font-weight="700">PQ / ED RATIO</text>
+    return `<div role="list" aria-label="ML-DSA-44 vs Ed25519 benchmark">
+      <div class="bchart-legend">
+        <div class="bchart-keys">
+          <span class="bchart-key" style="color:#7ad8ff;"><span class="bchart-swatch" style="background:#48c7ff;"></span>Ed25519 revoke()</span>
+          <span class="bchart-key" style="color:#ffd27d;"><span class="bchart-swatch" style="background:#ffbc45;"></span>ML-DSA-44 pq_revoke() [CAP-0087]</span>
+        </div>
+        <span style="color:var(--muted);font-size:11.5px;">${zh ? "PQ / ED 倍率" : "PQ / ED RATIO"}</span>
+      </div>
       ${rows}
-    </svg>`;
+    </div>`;
+  }
+
+  function renderBenchmarkView(b) {
+    document.getElementById("benchSource").textContent = `${b.measurementSource} · Ledger #${fmtNum(b.ledgerSequence)}`;
+    document.getElementById("benchChart").innerHTML = renderBenchmarkChart(b);
+
+    const cmp = b.comparison?.ed25519VsMlDsa44 || {};
+    if (cmp.feeMultiplier) {
+      document.getElementById("heroFeeRatio").textContent = lang === "zh"
+        ? `${cmp.feeMultiplier}× 链上费用`
+        : `${cmp.feeMultiplier}× on-chain fee`;
+      document.getElementById("bcFee").textContent = `${cmp.feeMultiplier}×`;
+    }
+    if (cmp.cpuMultiplier) document.getElementById("bcCpu").textContent = `${cmp.cpuMultiplier}×`;
+    if (cmp.memMultiplier) document.getElementById("bcMem").textContent = `${cmp.memMultiplier}×`;
+    if (b.multiRun?.pairs) document.getElementById("bcPairs").textContent = `n = ${b.multiRun.pairs} pairs`;
+
+    const rows = [
+      ["create_escrow()", "Ed25519", false, b.operations.create_escrow],
+      ["release_escrow()", "Ed25519", false, b.operations.release_escrow],
+      ["refund_escrow()", "Ed25519", false, b.operations.refund_escrow],
+      ["revoke()", "Ed25519", false, b.operations.revoke_ed25519],
+      ["set_pq_guard()", "ML-DSA-44 PK (1,312B)", true, b.operations.set_pq_guard],
+      ["pq_revoke()", "ML-DSA-44 Sig (2,420B)", true, b.operations.pq_revoke_ml_dsa_44],
+    ];
+    document.getElementById("benchBody").innerHTML = rows.map(([op, alg, isPq, m]) => {
+      if (!m) return "";
+      return `<tr>
+        <td><strong>${esc(op)}</strong></td>
+        <td><span class="${isPq ? "badge-pq" : "badge-ed"}">${esc(alg)}</span></td>
+        <td>${fmtNum(m.cpuInsns)}</td>
+        <td>${fmtNum(m.memBytes)} B</td>
+        <td>${fmtNum(m.feeChargedStroops)} <span style="color:var(--dim)">(${esc(m.feeChargedXlm || "—")} XLM)</span></td>
+        <td>${m.invokeTimeMs != null ? `${Number(m.invokeTimeMs).toFixed(3)} ms` : "—"}</td>
+        <td>${fmtNum(m.envelopeBytes)} B</td>
+        <td><a href="${esc(m.explorerUrl)}" target="_blank" rel="noopener">${esc(m.hash.slice(0, 10))}… ↗</a></td>
+      </tr>`;
+    }).join("");
+
+    if (b.multiRun) {
+      const es = b.multiRun.revoke_ed25519?.stats;
+      const ps = b.multiRun.pq_revoke_ml_dsa_44?.stats;
+      const mr = b.multiRun.medianRatios || {};
+      document.getElementById("multiRunBox").innerHTML =
+        `<strong style="color:var(--txt);">Multi-run CAP-0087 Proof (n=${b.multiRun.pairs} pairs = ${b.multiRun.totalTransactions} live Testnet txs):</strong> ` +
+        `Ed25519 fee median/p95 = ${fmtNum(es?.feeChargedStroops?.median)}/${fmtNum(es?.feeChargedStroops?.p95)} str · ` +
+        `ML-DSA-44 fee median/p95 = ${fmtNum(ps?.feeChargedStroops?.median)}/${fmtNum(ps?.feeChargedStroops?.p95)} str (${mr.feeMultiplier ?? "—"}×) · ` +
+        `CPU ratio = ${mr.cpuMultiplier ?? "—"}× · Mem ratio = ${mr.memMultiplier ?? "—"}× · ` +
+        `Confirm latency median = ${fmtNum(ps?.confirmLatencyMs?.median)} ms (both ops)`;
+    }
+
+    const s = b.adversarialSuite;
+    if (s && s.totalCases) {
+      document.getElementById("suiteSummary").textContent = lang === "zh"
+        ? `✓ ${s.blockedCases}/${s.totalCases} 对抗测试集 — ${s.bypassRatePct}% 绕过率 (${s.matchedExpectedCases}/${s.totalCases} 精确错误码匹配)`
+        : `✓ ${s.blockedCases}/${s.totalCases} Adversarial Attack Suite — ${s.bypassRatePct}% Bypass Rate (${s.matchedExpectedCases}/${s.totalCases} exact error code match)`;
+      document.getElementById("suiteCats").innerHTML = Object.entries(s.categories)
+        .map(([k, v]) => `<span class="cat-pill">✓ ${esc(k)}: ${v.blocked}/${v.total}</span>`).join("");
+    } else {
+      document.getElementById("suiteSummary").textContent = "Adversarial Attack Suite — N/A";
+    }
+    syncSuiteToggleLabel();
   }
 
   async function loadBenchmark(attempt = 0) {
@@ -1391,60 +1575,8 @@
       const res = await fetch(`${API_BASE}/api/benchmark`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const b = await res.json();
-      document.getElementById("benchSource").textContent = `${b.measurementSource} · Ledger #${fmtNum(b.ledgerSequence)}`;
-      document.getElementById("benchChart").innerHTML = renderBenchmarkSvg(b);
-
-      const cmp = b.comparison?.ed25519VsMlDsa44 || {};
-      if (cmp.feeMultiplier) {
-        document.getElementById("heroFeeRatio").textContent = `${cmp.feeMultiplier}× on-chain fee`;
-        document.getElementById("bcFee").textContent = `${cmp.feeMultiplier}×`;
-      }
-      if (cmp.cpuMultiplier) document.getElementById("bcCpu").textContent = `${cmp.cpuMultiplier}×`;
-      if (cmp.memMultiplier) document.getElementById("bcMem").textContent = `${cmp.memMultiplier}×`;
-      if (b.multiRun?.pairs) document.getElementById("bcPairs").textContent = `n = ${b.multiRun.pairs} pairs`;
-
-      const rows = [
-        ["create_escrow()", "Ed25519", false, b.operations.create_escrow],
-        ["release_escrow()", "Ed25519", false, b.operations.release_escrow],
-        ["refund_escrow()", "Ed25519", false, b.operations.refund_escrow],
-        ["revoke()", "Ed25519", false, b.operations.revoke_ed25519],
-        ["set_pq_guard()", "ML-DSA-44 PK (1,312B)", true, b.operations.set_pq_guard],
-        ["pq_revoke()", "ML-DSA-44 Sig (2,420B)", true, b.operations.pq_revoke_ml_dsa_44],
-      ];
-      document.getElementById("benchBody").innerHTML = rows.map(([op, alg, isPq, m]) => {
-        if (!m) return "";
-        return `<tr>
-          <td><strong>${esc(op)}</strong></td>
-          <td><span class="${isPq ? "badge-pq" : "badge-ed"}">${esc(alg)}</span></td>
-          <td>${fmtNum(m.cpuInsns)}</td>
-          <td>${fmtNum(m.memBytes)} B</td>
-          <td>${fmtNum(m.feeChargedStroops)} <span style="color:var(--dim)">(${esc(m.feeChargedXlm || "—")} XLM)</span></td>
-          <td>${m.invokeTimeMs != null ? `${m.invokeTimeMs} ms` : "—"}</td>
-          <td>${fmtNum(m.envelopeBytes)} B</td>
-          <td><a href="${esc(m.explorerUrl)}" target="_blank" rel="noopener">${esc(m.hash.slice(0, 10))}… ↗</a></td>
-        </tr>`;
-      }).join("");
-
-      if (b.multiRun) {
-        const es = b.multiRun.revoke_ed25519?.stats;
-        const ps = b.multiRun.pq_revoke_ml_dsa_44?.stats;
-        const mr = b.multiRun.medianRatios || {};
-        document.getElementById("multiRunBox").innerHTML =
-          `<strong style="color:var(--txt);">Multi-run CAP-0087 Proof (n=${b.multiRun.pairs} pairs = ${b.multiRun.totalTransactions} live Testnet txs):</strong> ` +
-          `Ed25519 fee median/p95 = ${fmtNum(es?.feeChargedStroops?.median)}/${fmtNum(es?.feeChargedStroops?.p95)} str · ` +
-          `ML-DSA-44 fee median/p95 = ${fmtNum(ps?.feeChargedStroops?.median)}/${fmtNum(ps?.feeChargedStroops?.p95)} str (${mr.feeMultiplier ?? "—"}×) · ` +
-          `CPU ratio = ${mr.cpuMultiplier ?? "—"}× · Mem ratio = ${mr.memMultiplier ?? "—"}× · ` +
-          `Confirm latency median = ${fmtNum(ps?.confirmLatencyMs?.median)} ms`;
-      }
-
-      const s = b.adversarialSuite;
-      if (s && s.totalCases) {
-        document.getElementById("suiteSummary").textContent = `✓ ${s.blockedCases}/${s.totalCases} Adversarial Attack Suite — ${s.bypassRatePct}% Bypass Rate (${s.matchedExpectedCases}/${s.totalCases} exact error code match)`;
-        document.getElementById("suiteCats").innerHTML = Object.entries(s.categories)
-          .map(([k, v]) => `<span class="cat-pill">✓ ${esc(k)}: ${v.blocked}/${v.total}</span>`).join("");
-      } else {
-        document.getElementById("suiteSummary").textContent = "Adversarial Attack Suite — N/A";
-      }
+      lastBenchData = b;
+      renderBenchmarkView(b);
     } catch {
       if (attempt < 2) {
         setTimeout(() => loadBenchmark(attempt + 1), attempt === 0 ? 1000 : 2500);
@@ -1483,7 +1615,8 @@
 
     const payload = { attackType };
     if (attackType === "rogue_drain") {
-      payload.amountXlm = Number(document.getElementById("drainAmount").value || 50);
+      const rawAmt = document.getElementById("drainAmount").value.trim();
+      payload.amountXlm = rawAmt === "" ? "50" : rawAmt;
     }
 
     termLines.innerHTML = `<span class="t-cyn">$ soroban-rpc simulateTransaction</span>\n` +
